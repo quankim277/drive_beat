@@ -19,6 +19,16 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - **Không dựa vào BOOT_COMPLETED để khôi phục nhanh** (trễ ~122 s sau boot); snapshot ghi định kỳ.
 - Audio chỉ có route SPEAKER (firmware chuyển qua CarPlay) → không cần UI chọn output.
 
+## 2026-12-15 — Phase 1 (user đã chốt)
+- **Nút Play (Smart mode) ưu tiên app ngoài đang tạm dừng** hơn queue local.
+- **Ngôn ngữ**: Tiếng Việt mặc định (kể cả khi hệ thống là English), English chuyển được trong Cài đặt.
+  API 33+: LocaleManager (per-app locale); API < 33: attachBaseContext. `values/` = vi, `values-en/` = en.
+- **Bảng màu "Night Cabin"**: tông trầm, độ bão hòa thấp (nền #0F1214, accent sage-teal #6E9C96, chữ #DCE1E4).
+  Chỉ sửa trong `ui/theme/Color.kt`. User có thể đổi sau.
+- **Icon**: bộ icon tự build từ path Material (`ui/icons/DbIcons.kt`), không thêm material-icons-extended.
+- **Artwork placeholder**: gradient trầm theo seed, không cần ảnh mạng.
+- Phase 1 dùng `AppState` (mock, UI-only); Phase 2 thay bằng ViewModel + repository.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.

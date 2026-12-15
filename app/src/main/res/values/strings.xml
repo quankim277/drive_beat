@@ -1,3 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default language: Vietnamese. English lives in values-en. -->
 <resources>
-    <string name="app_name">DriveBeat</string>
+    <string name="app_name" translatable="false">DriveBeat</string>
+
+    <!-- Navigation -->
+    <string name="nav_player">Đang phát</string>
+    <string name="nav_library">Thư viện</string>
+    <string name="nav_saved">Đã lưu</string>
+    <string name="nav_downloads">Tải về</string>
+    <string name="nav_settings">Cài đặt</string>
+
+    <!-- Connectivity (always icon + text) -->
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_no_internet">Không có Internet</string>
+    <string name="status_no_internet_short">Mất mạng</string>
+
+    <!-- Sources -->
+    <string name="source_local">Thư viện trên máy</string>
+    <string name="source_online">Phát trực tuyến</string>
+    <string name="source_external">Điều khiển %1$s</string>
+
+    <!-- Player actions -->
+    <string name="action_play">Phát</string>
+    <string name="action_pause">Tạm dừng</string>
+    <string name="action_next">Bài tiếp</string>
+    <string name="action_previous">Bài trước</string>
+    <string name="action_shuffle">Phát ngẫu nhiên</string>
+    <string name="action_repeat">Lặp lại</string>
+    <string name="action_favorite">Yêu thích</string>
+    <string name="action_save_track">Lưu bài</string>
+    <string name="action_download">Tải về</string>
+    <string name="action_queue">Danh sách chờ</string>
+    <string name="action_open_app">Mở ứng dụng</string>
+    <string name="action_import">Nhập nhạc</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_link_file">Liên kết file</string>
+    <string name="player_nothing">Chưa phát bài nào</string>
+    <string name="player_external_hint">Nút mờ: ứng dụng này không hỗ trợ</string>
+
+    <!-- Library -->
+    <string name="library_search_hint">Tìm bài hát, nghệ sĩ</string>
+    <string name="library_tab_songs">Bài hát</string>
+    <string name="library_tab_playlists">Playlist</string>
+    <string name="library_tab_favorites">Yêu thích</string>
+    <string name="library_empty">Không có kết quả</string>
+    <string name="badge_offline_ready">Có sẵn offline</string>
+    <plurals name="song_count">
+        <item quantity="other">%1$d bài</item>
+    </plurals>
+
+    <!-- Saved -->
+    <string name="saved_title">Bài đã lưu từ ứng dụng khác</string>
+    <string name="saved_from">Từ %1$s · %2$s</string>
+    <string name="saved_status_linked">Đã có file</string>
+    <string name="saved_status_awaiting">Chờ nguồn</string>
+
+    <!-- Downloads -->
+    <string name="downloads_title">Hàng đợi tải về</string>
+    <string name="downloads_free">Còn trống %1$s</string>
+    <string name="dl_pending">Đang chờ</string>
+    <string name="dl_downloading">Đang tải %1$d%%</string>
+    <string name="dl_completed">Hoàn tất · có sẵn offline</string>
+    <string name="dl_failed">Lỗi: %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_playback">Phát nhạc</string>
+    <string name="mode_smart">Thông minh</string>
+    <string name="mode_smart_desc">Ưu tiên ứng dụng nhạc đang mở; mất mạng thì chuyển sang nhạc offline</string>
+    <string name="mode_offline">Chỉ offline</string>
+    <string name="mode_offline_desc">Chỉ phát nhạc đã có trên máy</string>
+    <string name="mode_external">Điều khiển ứng dụng khác</string>
+    <string name="mode_external_desc">Chỉ điều khiển YouTube, Zing MP3… đang phát</string>
+    <string name="settings_autoplay">Tự phát khi khởi động</string>
+    <string name="settings_autoplay_desc">Tắt: chỉ khôi phục bài và vị trí, không tự phát</string>
+    <string name="settings_overlay">Nút nổi</string>
+    <string name="settings_overlay_enable">Hiện nút nổi trên ứng dụng khác</string>
+    <string name="settings_overlay_collapse">Tự thu gọn sau %1$d giây</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="lang_vi" translatable="false">Tiếng Việt</string>
+    <string name="lang_en" translatable="false">English</string>
+    <string name="settings_simulation">Mô phỏng (tạm thời, Phase 1)</string>
+    <string name="sim_source">Nguồn đang phát</string>
+    <string name="sim_network">Trạng thái mạng</string>
+    <string name="sim_source_local">Nhạc máy</string>
+    <string name="sim_source_external">App ngoài</string>
 </resources>

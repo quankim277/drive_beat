@@ -1,55 +1,45 @@
 package com.drivebeat.player
 
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.Composable
+import com.drivebeat.player.core.locale.AppLocale
+import com.drivebeat.player.ui.AppShell
+import com.drivebeat.player.ui.AppState
 import com.drivebeat.player.ui.theme.DriveBeatTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppLocale.ensureDefault(this)
         // Dark-only app: force light system-bar icons regardless of system night mode.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
+        val language = AppLocale.current(this)
         setContent {
             DriveBeatTheme {
-                PlaceholderScreen()
+                val state = remember { AppState() }
+                AppShell(state, language) { tag -> AppLocale.set(this, tag) }
             }
         }
     }
 }
 
-/** Phase 0 placeholder; replaced by the real app shell in Phase 1. */
+@Preview(widthDp = 719, heightDp = 407, showBackground = true)
 @Composable
-private fun PlaceholderScreen() {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text("DriveBeat", style = MaterialTheme.typography.headlineLarge)
-            Text("Phase 0", style = MaterialTheme.typography.bodyLarge)
-        }
-    }
-}
-
-@Preview(widthDp = 719, heightDp = 431, showBackground = true)
-@Composable
-private fun PlaceholderPreview() {
-    DriveBeatTheme { PlaceholderScreen() }
+private fun ShellPreview() {
+    DriveBeatTheme { AppShell(AppState(), AppLocale.VI) {} }
 }

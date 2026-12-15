@@ -1,57 +1,42 @@
 package com.drivebeat.player.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+private val NightCabinScheme = darkColorScheme(
+    primary = DbColors.Accent,
+    onPrimary = DbColors.OnAccent,
+    primaryContainer = DbColors.AccentContainer,
+    onPrimaryContainer = DbColors.OnAccentContainer,
+    secondary = DbColors.TextSecondary,
+    onSecondary = DbColors.Background,
+    secondaryContainer = DbColors.SurfaceHigher,
+    onSecondaryContainer = DbColors.TextPrimary,
+    tertiary = DbColors.Offline,
+    background = DbColors.Background,
+    onBackground = DbColors.TextPrimary,
+    surface = DbColors.Surface,
+    onSurface = DbColors.TextPrimary,
+    surfaceVariant = DbColors.SurfaceHigh,
+    onSurfaceVariant = DbColors.TextSecondary,
+    surfaceContainerLowest = DbColors.Background,
+    surfaceContainerLow = DbColors.Surface,
+    surfaceContainer = DbColors.Surface,
+    surfaceContainerHigh = DbColors.SurfaceHigh,
+    surfaceContainerHighest = DbColors.SurfaceHigher,
+    outline = DbColors.Outline,
+    outlineVariant = DbColors.Outline,
+    error = DbColors.Error,
+    onError = DbColors.Background,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
+/** DriveBeat is dark-only (automotive). No dynamic colour. */
 @Composable
-fun DriveBeatTheme(
-    // MVP is dark-only; real automotive theme comes in Phase 1.
-    darkTheme: Boolean = true,
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun DriveBeatTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = NightCabinScheme,
         typography = Typography,
-        content = content
+        content = content,
     )
 }

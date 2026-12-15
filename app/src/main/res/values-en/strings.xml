@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="nav_player">Now playing</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Connectivity -->
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_no_internet">No Internet</string>
+    <string name="status_no_internet_short">No net</string>
+
+    <!-- Sources -->
+    <string name="source_local">On-device library</string>
+    <string name="source_online">Online stream</string>
+    <string name="source_external">Controlling %1$s</string>
+
+    <!-- Player actions -->
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_next">Next</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_shuffle">Shuffle</string>
+    <string name="action_repeat">Repeat</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="action_save_track">Save track</string>
+    <string name="action_download">Download</string>
+    <string name="action_queue">Queue</string>
+    <string name="action_open_app">Open app</string>
+    <string name="action_import">Import music</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_link_file">Link file</string>
+    <string name="player_nothing">Nothing playing</string>
+    <string name="player_external_hint">Dimmed buttons aren\'t supported by this app</string>
+
+    <!-- Library -->
+    <string name="library_search_hint">Search songs, artists</string>
+    <string name="library_tab_songs">Songs</string>
+    <string name="library_tab_playlists">Playlists</string>
+    <string name="library_tab_favorites">Favorites</string>
+    <string name="library_empty">No results</string>
+    <string name="badge_offline_ready">Offline ready</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+
+    <!-- Saved -->
+    <string name="saved_title">Tracks saved from other apps</string>
+    <string name="saved_from">From %1$s · %2$s</string>
+    <string name="saved_status_linked">File linked</string>
+    <string name="saved_status_awaiting">Awaiting source</string>
+
+    <!-- Downloads -->
+    <string name="downloads_title">Download queue</string>
+    <string name="downloads_free">%1$s free</string>
+    <string name="dl_pending">Pending</string>
+    <string name="dl_downloading">Downloading %1$d%%</string>
+    <string name="dl_completed">Completed · offline ready</string>
+    <string name="dl_failed">Failed: %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_playback">Playback</string>
+    <string name="mode_smart">Smart</string>
+    <string name="mode_smart_desc">Prefers the active music app; falls back to offline music when the network drops</string>
+    <string name="mode_offline">Offline only</string>
+    <string name="mode_offline_desc">Plays only music stored on the device</string>
+    <string name="mode_external">External control</string>
+    <string name="mode_external_desc">Only controls YouTube, Zing MP3… while they play</string>
+    <string name="settings_autoplay">Autoplay on boot</string>
+    <string name="settings_autoplay_desc">Off: restore track and position without playing</string>
+    <string name="settings_overlay">Floating button</string>
+    <string name="settings_overlay_enable">Show floating button over other apps</string>
+    <string name="settings_overlay_collapse">Auto-collapse after %1$d s</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_simulation">Simulation (temporary, Phase 1)</string>
+    <string name="sim_source">Now playing source</string>
+    <string name="sim_network">Network state</string>
+    <string name="sim_source_local">Local music</string>
+    <string name="sim_source_external">External app</string>
+</resources>

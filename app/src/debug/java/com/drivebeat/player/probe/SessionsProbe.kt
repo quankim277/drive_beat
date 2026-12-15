@@ -8,6 +8,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.service.notification.NotificationListenerService
@@ -154,7 +155,7 @@ class SessionsProbe(private val context: Context) {
         val pi = c.playbackInfo
         ProbeLog.log(
             "P2",
-            "DETAILS ${c.packageName} tag=${c.tag} flags=${c.flags} rating=${c.ratingType} " +
+            "DETAILS ${c.packageName} tag=${if (Build.VERSION.SDK_INT >= 30) c.tag else "?"} flags=${c.flags} rating=${c.ratingType} " +
                 "metadataKeys=[$keys] customActions=[$custom] queue=${c.queue?.size ?: 0} " +
                 "playbackType=${pi?.playbackType} vol=${pi?.currentVolume}/${pi?.maxVolume} " +
                 "extras=${c.extras?.keySet()?.joinToString(",") ?: "-"}",
