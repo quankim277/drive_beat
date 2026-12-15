@@ -23,11 +23,21 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - **Nút Play (Smart mode) ưu tiên app ngoài đang tạm dừng** hơn queue local.
 - **Ngôn ngữ**: Tiếng Việt mặc định (kể cả khi hệ thống là English), English chuyển được trong Cài đặt.
   API 33+: LocaleManager (per-app locale); API < 33: attachBaseContext. `values/` = vi, `values-en/` = en.
-- **Bảng màu "Night Cabin"**: tông trầm, độ bão hòa thấp (nền #0F1214, accent sage-teal #6E9C96, chữ #DCE1E4).
+- *(đã thay ở Phase 1b)* **Bảng màu "Night Cabin"**: tông trầm, độ bão hòa thấp (nền #0F1214, accent sage-teal #6E9C96, chữ #DCE1E4).
   Chỉ sửa trong `ui/theme/Color.kt`. User có thể đổi sau.
 - **Icon**: bộ icon tự build từ path Material (`ui/icons/DbIcons.kt`), không thêm material-icons-extended.
 - **Artwork placeholder**: gradient trầm theo seed, không cần ảnh mạng.
 - Phase 1 dùng `AppState` (mock, UI-only); Phase 2 thay bằng ViewModel + repository.
+
+## 2026-12-15 — Phase 1b: áp dụng thiết kế Google Stitch (user đã chốt)
+- Nguồn: project Stitch "DriveBeat Automotive Music Player" (Player online/offline, mini player nổi, design system).
+- **Màu: giữ nguyên Stitch** — nền #0B0F14, lime #C6FF00 (phát/chọn/có sẵn offline), cyan #22D3EE (online/app ngoài). Thay "Night Cabin".
+  Màu sáng chỉ dùng cho control nhỏ, mảng lớn luôn tối.
+- **Font**: Commissioner (OFL, đóng gói trong `res/font`) cho toàn bộ chữ; không dùng Red Hat Display vì thiếu tiếng Việt.
+- **Rail 64dp chỉ có icon**; giữ "Đã lưu" trên rail, nút Hàng chờ nằm trong Player.
+- **Khác Stitch có chủ đích**: touch target ≥ 48dp (thiết kế vẽ theo px); badge mạng chỉ hiển thị, không bấm;
+  không có nút Tải cho YouTube/Zing; chip nguồn phụ thuộc phiên phát của app chứ không phụ thuộc mạng; Lưu bài dùng được offline.
+- **Mini player nổi (Phase 4)**: bubble 72dp theo Stitch; bản mở rộng gom về một hàng, nút ≥ 48dp (bản Stitch cao ~137dp, che bản đồ).
 
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.

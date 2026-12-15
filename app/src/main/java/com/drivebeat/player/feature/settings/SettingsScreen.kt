@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -28,7 +25,10 @@ import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
 import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.domain.model.PlaybackMode
+import com.drivebeat.player.domain.model.PlayerSource
 import com.drivebeat.player.ui.AppState
+import com.drivebeat.player.ui.components.DbChip
+import com.drivebeat.player.ui.components.DbSlider
 import com.drivebeat.player.ui.components.SectionCard
 import com.drivebeat.player.ui.theme.Dimens
 import kotlin.math.roundToInt
@@ -60,7 +60,7 @@ fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Un
                         stringResource(R.string.settings_overlay_collapse, state.overlayCollapseSec),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Slider(
+                    DbSlider(
                         value = state.overlayCollapseSec.toFloat(),
                         onValueChange = { state.overlayCollapseSec = it.roundToInt() },
                         valueRange = 5f..10f,
@@ -79,14 +79,14 @@ fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Un
         }
         item {
             SectionCard(stringResource(R.string.settings_simulation)) {
-                ChipRow(stringResource(R.string.sim_source)) {
-                    Chip(stringResource(R.string.sim_source_local), !state.simulateExternal) { state.simulateExternal = false }
-                    Chip(stringResource(R.string.sim_source_external), state.simulateExternal) { state.simulateExternal = true }
+                ChipRow(stringResource(R.string.sim_sessions)) {
+                    DbChip(stringResource(R.string.source_youtube), PlayerSource.YOUTUBE in state.sessions) { state.toggleSession(PlayerSource.YOUTUBE) }
+                    DbChip(stringResource(R.string.source_zing), PlayerSource.ZING in state.sessions) { state.toggleSession(PlayerSource.ZING) }
                 }
                 ChipRow(stringResource(R.string.sim_network)) {
-                    Chip(stringResource(R.string.status_online), state.connectivity == Connectivity.ONLINE) { state.connectivity = Connectivity.ONLINE }
-                    Chip(stringResource(R.string.status_no_internet), state.connectivity == Connectivity.NO_INTERNET) { state.connectivity = Connectivity.NO_INTERNET }
-                    Chip(stringResource(R.string.status_offline), state.connectivity == Connectivity.OFFLINE) { state.connectivity = Connectivity.OFFLINE }
+                    DbChip(stringResource(R.string.status_online), state.connectivity == Connectivity.ONLINE) { state.connectivity = Connectivity.ONLINE }
+                    DbChip(stringResource(R.string.status_no_internet), state.connectivity == Connectivity.NO_INTERNET) { state.connectivity = Connectivity.NO_INTERNET }
+                    DbChip(stringResource(R.string.status_offline), state.connectivity == Connectivity.OFFLINE) { state.connectivity = Connectivity.OFFLINE }
                 }
             }
         }
@@ -99,7 +99,7 @@ private fun Spacer8() = androidx.compose.foundation.layout.Spacer(Modifier.heigh
 
 @Composable
 private fun ModeRow(mode: PlaybackMode, title: Int, desc: Int, state: AppState) =
-    RadioRow(stringResource(title), stringResource(desc), state.mode == mode) { state.mode = mode }
+    RadioRow(stringResource(title), stringResource(desc), state.mode == mode) { state.selectMode(mode) }
 
 @Composable
 private fun RadioRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
@@ -156,18 +156,4 @@ private fun ChipRow(label: String, chips: @Composable () -> Unit) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall)) { chips() }
     }
-}
-
-@Composable
-private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.heightIn(min = Dimens.TouchMin),
-    )
 }

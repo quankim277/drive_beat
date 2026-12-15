@@ -3,33 +3,40 @@ package com.drivebeat.player.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * "Night Cabin" palette — muted, low-saturation dark tones so the UI never pulls
- * the driver's eye. Text is off-white (not pure white) to reduce glare at night.
+ * Palette from the Stitch design system ("DriveBeat Automotive"): near-black slate surfaces with
+ * lime for playback/selection and cyan for online + external sessions. The bright accents are kept
+ * to small controls; large areas always stay dark.
  * Change values here only; screens must use MaterialTheme / DbColors tokens.
  */
 object DbColors {
-    // Surfaces (charcoal with a slight blue-grey cast)
-    val Background = Color(0xFF0F1214)
-    val Surface = Color(0xFF15191C)
-    val SurfaceHigh = Color(0xFF1C2124)
-    val SurfaceHigher = Color(0xFF242A2E)
-    val Outline = Color(0xFF2F363B)
+    // Surfaces
+    val Background = Color(0xFF0B0F14)
+    val SurfaceLow = Color(0xFF10151C)
+    val Surface = Color(0xFF161C24)
+    val SurfaceHigh = Color(0xFF1E2530)
+    val SurfaceHighest = Color(0xFF2B3139)
+    val Outline = Color(0xFF414750)
+    val OutlineVariant = Color(0xFF2B3139)
 
     // Text
-    val TextPrimary = Color(0xFFDCE1E4)
-    val TextSecondary = Color(0xFF929BA2)
-    val TextDisabled = Color(0xFF586066)
+    val TextPrimary = Color(0xFFF8FAFC)
+    val TextSecondary = Color(0xFF94A3B8)
+    val TextDisabled = Color(0xFF595F68)
 
-    // Accent: desaturated sage-teal
-    val Accent = Color(0xFF6E9C96)
-    val AccentContainer = Color(0xFF223634)
-    val OnAccent = Color(0xFF0F1214)
-    val OnAccentContainer = Color(0xFFBCD6D2)
+    // Volt Lime: play, progress, selection, offline-ready
+    val Lime = Color(0xFFC6FF00)
+    val OnLime = Color(0xFF151F00)
+    val LimeContainer = Color(0xFF273500)
+    val OnLimeContainer = Color(0xFFD9FF78)
 
-    // Status (always paired with icon + text, never colour alone)
-    val Online = Color(0xFF7FA28A)
-    val Offline = Color(0xFFC0A068)
-    val Error = Color(0xFFC27A74)
+    // Cyan Pulse: online, external sessions, download available
+    val Cyan = Color(0xFF22D3EE)
+    val OnCyan = Color(0xFF001F25)
+    val CyanContainer = Color(0xFF00363E)
+    val OnCyanContainer = Color(0xFFA2EEFF)
+
+    val Error = Color(0xFFFF5449)
+    val OnError = Color(0xFF410002)
 }
 
 /** Muted hue pairs for generated artwork placeholders (no network artwork needed). */

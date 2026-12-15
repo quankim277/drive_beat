@@ -10,7 +10,10 @@ object Dimens {
     val GapLarge = 24.dp
     val Touch = 56.dp
     val TouchMin = 48.dp
-    val PlayButton = 76.dp
+    val PlayButton = 68.dp
+    val Rail = 64.dp
+    /** Visual chip height; the touch target is still expanded to 48dp. */
+    val Chip = 40.dp
     val ListRow = 64.dp
     val ListArt = 48.dp
     val MiniPlayer = 64.dp

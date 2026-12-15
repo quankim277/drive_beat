@@ -1,7 +1,10 @@
 package com.drivebeat.player.feature.player
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,13 +13,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,18 +31,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drivebeat.player.R
 import com.drivebeat.player.core.format.formatDuration
+import com.drivebeat.player.domain.model.Connectivity
+import com.drivebeat.player.domain.model.PlayerSource
 import com.drivebeat.player.domain.model.RepeatMode
 import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.ui.components.Artwork
+import com.drivebeat.player.ui.components.ConnectivityBadge
+import com.drivebeat.player.ui.components.DbChip
 import com.drivebeat.player.ui.components.DbIconButton
+import com.drivebeat.player.ui.components.DbPillButton
+import com.drivebeat.player.ui.components.DbSlider
 import com.drivebeat.player.ui.components.PlayPauseButton
+import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
-import com.drivebeat.player.ui.theme.DbColors
 import com.drivebeat.player.ui.theme.Dimens
+import com.drivebeat.player.ui.theme.TimeTextStyle
 
 /** Everything the player UI needs; capabilities come from the active source (external sessions vary). */
 data class NowPlayingUi(
@@ -57,7 +70,12 @@ data class NowPlayingUi(
     val repeat: RepeatMode = RepeatMode.OFF,
     val isFavorite: Boolean,
     val artworkSeed: Int,
+    /** A playable file exists on the device (always false for external sessions). */
+    val isOfflineReady: Boolean = false,
 )
+
+/** One entry of the source switcher; [available] is false when the app has no media session. */
+data class SourceOption(val source: PlayerSource, val selected: Boolean, val available: Boolean)
 
 class PlayerActions(
     val onPlayPause: () -> Unit,
@@ -70,63 +88,131 @@ class PlayerActions(
     val onSaveTrack: () -> Unit,
     val onOpenQueue: () -> Unit,
     val onOpenApp: () -> Unit,
+    val onDownload: () -> Unit,
+    val onSource: (PlayerSource) -> Unit,
 )
 
-/** Full player: artwork left (~40%), metadata + progress + controls right (~60%). */
+/** Full player: source switcher + network on top, artwork left (~40%), metadata + controls right (~60%). */
 @Composable
-fun PlayerScreen(state: NowPlayingUi, actions: PlayerActions, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxSize().padding(Dimens.Gutter),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.GapLarge),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BoxWithConstraints(Modifier.weight(0.4f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-            val side = minOf(maxWidth, maxHeight)
-            Artwork(
-                seed = state.artworkSeed,
-                modifier = Modifier.size(side),
-                corner = Dimens.CornerLarge,
-                icon = if (state.sourceType == SourceType.EXTERNAL) DbIcons.Smartphone else DbIcons.MusicNote,
-            )
-        }
-        Column(
-            modifier = Modifier.weight(0.6f).fillMaxHeight(),
-            verticalArrangement = Arrangement.SpaceBetween,
+fun PlayerScreen(
+    state: NowPlayingUi,
+    sources: List<SourceOption>,
+    connectivity: Connectivity,
+    actions: PlayerActions,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = Dimens.GapSmall)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(Dimens.TouchMin),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
-                SourceLabel(state)
-                Spacer(Modifier.height(Dimens.GapSmall))
-                Text(
-                    state.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    state.artist,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            sources.forEach { SourceChip(it, actions.onSource) }
+            Spacer(Modifier.weight(1f))
+            ConnectivityBadge(connectivity)
+        }
+        Row(
+            modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = Dimens.GapSmall),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.GapLarge),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BoxWithConstraints(Modifier.weight(0.4f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                ArtworkWithSource(state, Modifier.size(minOf(maxWidth, maxHeight)))
             }
-            Progress(state, actions.onSeek)
-            MainControls(state, actions)
-            SecondaryControls(state, actions)
+            Column(
+                modifier = Modifier.weight(0.6f).fillMaxHeight(),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column {
+                    AvailabilityPill(state, connectivity)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        state.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        state.artist,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                SecondaryControls(state, connectivity, actions)
+                Progress(state, actions.onSeek)
+                MainControls(state, actions)
+            }
         }
     }
 }
 
 @Composable
-private fun SourceLabel(state: NowPlayingUi) {
+private fun SourceChip(option: SourceOption, onSource: (PlayerSource) -> Unit) {
+    val (icon, text) = when (option.source) {
+        PlayerSource.LOCAL -> DbIcons.Folder to R.string.source_chip_local
+        PlayerSource.YOUTUBE -> DbIcons.Video to R.string.source_youtube
+        PlayerSource.ZING -> DbIcons.Album to R.string.source_zing
+    }
+    val label = stringResource(text)
+    val unavailable = stringResource(R.string.source_unavailable, label)
+    DbChip(
+        label = label,
+        selected = option.selected,
+        modifier = if (option.available) Modifier else Modifier.semantics { contentDescription = unavailable },
+        icon = icon,
+        enabled = option.available,
+        cyan = option.source != PlayerSource.LOCAL,
+        onClick = { onSource(option.source) },
+    )
+}
+
+@Composable
+private fun ArtworkWithSource(state: NowPlayingUi, modifier: Modifier) {
     val (icon, text) = when (state.sourceType) {
-        SourceType.LOCAL -> DbIcons.Library to stringResource(R.string.source_local)
+        SourceType.LOCAL -> DbIcons.Folder to stringResource(R.string.source_local)
         SourceType.ONLINE -> DbIcons.Cloud to stringResource(R.string.source_online)
         SourceType.EXTERNAL -> DbIcons.Smartphone to stringResource(R.string.source_external, state.sourceApp.orEmpty())
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+    val colors = MaterialTheme.colorScheme
+    val tint = if (state.sourceType == SourceType.LOCAL) colors.primary else colors.secondary
+    val shape = RoundedCornerShape(Dimens.CornerLarge)
+    val labelShape = RoundedCornerShape(Dimens.CornerSmall)
+    Box(modifier) {
+        Artwork(
+            seed = state.artworkSeed,
+            modifier = Modifier.fillMaxSize().border(1.dp, colors.outlineVariant, shape),
+            corner = Dimens.CornerLarge,
+        )
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(Dimens.GapSmall)
+                .background(colors.background, labelShape)
+                .border(1.dp, colors.outlineVariant, labelShape)
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
+            Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Says whether the track survives losing the network. External sessions are control-only, never downloadable. */
+@Composable
+private fun AvailabilityPill(state: NowPlayingUi, connectivity: Connectivity) {
+    val colors = MaterialTheme.colorScheme
+    when {
+        state.sourceType == SourceType.EXTERNAL ->
+            StatusPill(DbIcons.Smartphone, stringResource(R.string.track_control_only), colors.onSurfaceVariant)
+        state.isOfflineReady ->
+            StatusPill(DbIcons.CheckCircle, stringResource(R.string.badge_offline_ready), colors.onPrimaryContainer)
+        connectivity == Connectivity.ONLINE ->
+            StatusPill(DbIcons.Download, stringResource(R.string.track_download_available), colors.secondary)
+        else -> StatusPill(DbIcons.CloudOff, stringResource(R.string.track_needs_network), colors.onSurfaceVariant)
     }
 }
 
@@ -137,7 +223,7 @@ private fun Progress(state: NowPlayingUi, onSeek: (Long) -> Unit) {
     val duration = state.durationMs.coerceAtLeast(1L).toFloat()
     val value = dragging ?: (state.positionMs / duration)
     Column {
-        Slider(
+        DbSlider(
             value = value,
             onValueChange = { dragging = it },
             onValueChangeFinished = {
@@ -145,17 +231,13 @@ private fun Progress(state: NowPlayingUi, onSeek: (Long) -> Unit) {
                 dragging = null
             },
             enabled = state.canSeek,
-            colors = SliderDefaults.colors(
-                thumbColor = MaterialTheme.colorScheme.primary,
-                activeTrackColor = MaterialTheme.colorScheme.primary,
-                inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            ),
-            modifier = Modifier.fillMaxWidth().height(Dimens.TouchMin),
+            modifier = Modifier.fillMaxWidth(),
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        // Pulled up into the empty part of the slider's 48dp touch area.
+        Row(Modifier.fillMaxWidth().offset(y = (-10).dp), horizontalArrangement = Arrangement.SpaceBetween) {
             val shownPos = ((dragging?.times(duration))?.toLong()) ?: state.positionMs
-            Text(formatDuration(shownPos), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(formatDuration(state.durationMs), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(formatDuration(shownPos), style = TimeTextStyle)
+            Text(formatDuration(state.durationMs), style = TimeTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -174,12 +256,12 @@ private fun MainControls(state: NowPlayingUi, actions: PlayerActions) {
         }
         DbIconButton(
             DbIcons.SkipPrevious, stringResource(R.string.action_previous), actions.onPrevious,
-            enabled = state.canPrevious, size = 64.dp, iconSize = 36.dp,
+            enabled = state.canPrevious, filled = true, iconSize = 32.dp,
         )
         PlayPauseButton(state.isPlaying, actions.onPlayPause)
         DbIconButton(
             DbIcons.SkipNext, stringResource(R.string.action_next), actions.onNext,
-            enabled = state.canNext, size = 64.dp, iconSize = 36.dp,
+            enabled = state.canNext, filled = true, iconSize = 32.dp,
         )
         if (state.canShuffleRepeat) {
             DbIconButton(
@@ -195,40 +277,53 @@ private fun MainControls(state: NowPlayingUi, actions: PlayerActions) {
 }
 
 @Composable
-private fun SecondaryControls(state: NowPlayingUi, actions: PlayerActions) {
+private fun SecondaryControls(state: NowPlayingUi, connectivity: Connectivity, actions: PlayerActions) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (state.sourceType == SourceType.EXTERNAL) {
-            DbIconButton(DbIcons.BookmarkAdd, stringResource(R.string.action_save_track), actions.onSaveTrack)
-            DbIconButton(DbIcons.OpenInNew, stringResource(R.string.action_open_app), actions.onOpenApp)
-            if (!state.canPrevious) {
-                Text(
-                    stringResource(R.string.player_external_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = DbColors.TextSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            // Saving only stores a local bookmark, so it also works offline.
+            DbPillButton(DbIcons.BookmarkAdd, stringResource(R.string.action_save_track), actions.onSaveTrack)
+            DbPillButton(DbIcons.OpenInNew, stringResource(R.string.action_open_app), actions.onOpenApp)
         } else {
             DbIconButton(
                 icon = if (state.isFavorite) DbIcons.Favorite else DbIcons.FavoriteBorder,
                 contentDescription = stringResource(R.string.action_favorite),
                 onClick = actions.onFavorite,
                 active = state.isFavorite,
+                filled = true,
+                size = Dimens.TouchMin,
+                iconSize = 24.dp,
             )
-            DbIconButton(DbIcons.QueueMusic, stringResource(R.string.action_queue), actions.onOpenQueue)
+            DbPillButton(DbIcons.QueueMusic, stringResource(R.string.action_queue), actions.onOpenQueue)
+            if (!state.isOfflineReady) {
+                DbIconButton(
+                    icon = DbIcons.Download,
+                    contentDescription = stringResource(R.string.action_download),
+                    onClick = actions.onDownload,
+                    enabled = connectivity == Connectivity.ONLINE,
+                    filled = true,
+                    size = Dimens.TouchMin,
+                    iconSize = 24.dp,
+                )
+            }
         }
     }
 }
 
 /** Compact now-playing bar shown on non-player tabs. Tap the text area to open the full player. */
 @Composable
-fun MiniPlayerBar(state: NowPlayingUi, onOpen: () -> Unit, onPlayPause: () -> Unit, onNext: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface) {
+fun MiniPlayerBar(
+    state: NowPlayingUi,
+    connectivity: Connectivity,
+    onOpen: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(
             modifier = Modifier.fillMaxWidth().height(Dimens.MiniPlayer).padding(horizontal = Dimens.GapSmall),
             verticalAlignment = Alignment.CenterVertically,
@@ -250,6 +345,7 @@ fun MiniPlayerBar(state: NowPlayingUi, onOpen: () -> Unit, onPlayPause: () -> Un
                     )
                 }
             }
+            ConnectivityBadge(connectivity, Modifier.padding(horizontal = Dimens.Gap), compact = true)
             PlayPauseButton(state.isPlaying, onPlayPause, size = 48.dp)
             DbIconButton(DbIcons.SkipNext, stringResource(R.string.action_next), onNext, enabled = state.canNext)
         }

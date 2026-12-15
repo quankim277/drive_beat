@@ -4,16 +4,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-private val NightCabinScheme = darkColorScheme(
-    primary = DbColors.Accent,
-    onPrimary = DbColors.OnAccent,
-    primaryContainer = DbColors.AccentContainer,
-    onPrimaryContainer = DbColors.OnAccentContainer,
-    secondary = DbColors.TextSecondary,
-    onSecondary = DbColors.Background,
-    secondaryContainer = DbColors.SurfaceHigher,
-    onSecondaryContainer = DbColors.TextPrimary,
-    tertiary = DbColors.Offline,
+private val DriveBeatScheme = darkColorScheme(
+    primary = DbColors.Lime,
+    onPrimary = DbColors.OnLime,
+    primaryContainer = DbColors.LimeContainer,
+    onPrimaryContainer = DbColors.OnLimeContainer,
+    secondary = DbColors.Cyan,
+    onSecondary = DbColors.OnCyan,
+    secondaryContainer = DbColors.CyanContainer,
+    onSecondaryContainer = DbColors.OnCyanContainer,
+    tertiary = DbColors.TextSecondary,
     background = DbColors.Background,
     onBackground = DbColors.TextPrimary,
     surface = DbColors.Surface,
@@ -21,21 +21,21 @@ private val NightCabinScheme = darkColorScheme(
     surfaceVariant = DbColors.SurfaceHigh,
     onSurfaceVariant = DbColors.TextSecondary,
     surfaceContainerLowest = DbColors.Background,
-    surfaceContainerLow = DbColors.Surface,
+    surfaceContainerLow = DbColors.SurfaceLow,
     surfaceContainer = DbColors.Surface,
     surfaceContainerHigh = DbColors.SurfaceHigh,
-    surfaceContainerHighest = DbColors.SurfaceHigher,
+    surfaceContainerHighest = DbColors.SurfaceHighest,
     outline = DbColors.Outline,
-    outlineVariant = DbColors.Outline,
+    outlineVariant = DbColors.OutlineVariant,
     error = DbColors.Error,
-    onError = DbColors.Background,
+    onError = DbColors.OnError,
 )
 
 /** DriveBeat is dark-only (automotive). No dynamic colour. */
 @Composable
 fun DriveBeatTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = NightCabinScheme,
+        colorScheme = DriveBeatScheme,
         typography = Typography,
         content = content,
     )

@@ -19,6 +19,14 @@
     <!-- Sources -->
     <string name="source_local">Thư viện trên máy</string>
     <string name="source_online">Phát trực tuyến</string>
+    <string name="source_youtube" translatable="false">YouTube</string>
+    <string name="source_zing" translatable="false">Zing MP3</string>
+    <string name="source_chip_local">Nhạc máy</string>
+    <string name="track_download_available">Có thể tải về</string>
+    <string name="track_needs_network">Cần mạng để phát</string>
+    <string name="track_control_only">Chỉ điều khiển phát</string>
+    <string name="sim_sessions">App ngoài đang có phiên phát</string>
+    <string name="source_unavailable">%1$s, chưa có phiên phát</string>
     <string name="source_external">Điều khiển %1$s</string>
 
     <!-- Player actions -->
@@ -39,7 +47,6 @@
     <string name="action_delete">Xóa</string>
     <string name="action_link_file">Liên kết file</string>
     <string name="player_nothing">Chưa phát bài nào</string>
-    <string name="player_external_hint">Nút mờ: ứng dụng này không hỗ trợ</string>
 
     <!-- Library -->
     <string name="library_search_hint">Tìm bài hát, nghệ sĩ</string>
@@ -83,8 +90,5 @@
     <string name="lang_vi" translatable="false">Tiếng Việt</string>
     <string name="lang_en" translatable="false">English</string>
     <string name="settings_simulation">Mô phỏng (tạm thời, Phase 1)</string>
-    <string name="sim_source">Nguồn đang phát</string>
     <string name="sim_network">Trạng thái mạng</string>
-    <string name="sim_source_local">Nhạc máy</string>
-    <string name="sim_source_external">App ngoài</string>
 </resources>

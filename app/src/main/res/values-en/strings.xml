@@ -16,6 +16,12 @@
     <!-- Sources -->
     <string name="source_local">On-device library</string>
     <string name="source_online">Online stream</string>
+    <string name="source_chip_local">Local</string>
+    <string name="track_download_available">Download available</string>
+    <string name="track_needs_network">Needs a connection</string>
+    <string name="track_control_only">Playback control only</string>
+    <string name="sim_sessions">External apps with a session</string>
+    <string name="source_unavailable">%1$s, no active session</string>
     <string name="source_external">Controlling %1$s</string>
 
     <!-- Player actions -->
@@ -36,7 +42,6 @@
     <string name="action_delete">Delete</string>
     <string name="action_link_file">Link file</string>
     <string name="player_nothing">Nothing playing</string>
-    <string name="player_external_hint">Dimmed buttons aren\'t supported by this app</string>
 
     <!-- Library -->
     <string name="library_search_hint">Search songs, artists</string>
@@ -79,8 +84,5 @@
     <string name="settings_overlay_collapse">Auto-collapse after %1$d s</string>
     <string name="settings_language">Language</string>
     <string name="settings_simulation">Simulation (temporary, Phase 1)</string>
-    <string name="sim_source">Now playing source</string>
     <string name="sim_network">Network state</string>
-    <string name="sim_source_local">Local music</string>
-    <string name="sim_source_external">External app</string>
 </resources>

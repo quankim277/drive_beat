@@ -15,8 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -41,9 +39,10 @@ import com.drivebeat.player.core.format.formatDuration
 import com.drivebeat.player.domain.model.Playlist
 import com.drivebeat.player.domain.model.Track
 import com.drivebeat.player.ui.components.Artwork
+import com.drivebeat.player.ui.components.DbChip
 import com.drivebeat.player.ui.icons.DbIcons
-import com.drivebeat.player.ui.theme.DbColors
 import com.drivebeat.player.ui.theme.Dimens
+import com.drivebeat.player.ui.theme.TimeTextStyle
 
 private enum class LibraryTab { SONGS, PLAYLISTS, FAVORITES }
 
@@ -90,9 +89,9 @@ fun LibraryScreen(
             modifier = Modifier.padding(vertical = Dimens.GapSmall),
             horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall),
         ) {
-            TabChip(stringResource(R.string.library_tab_songs), tab == LibraryTab.SONGS) { tab = LibraryTab.SONGS }
-            TabChip(stringResource(R.string.library_tab_playlists), tab == LibraryTab.PLAYLISTS) { tab = LibraryTab.PLAYLISTS }
-            TabChip(stringResource(R.string.library_tab_favorites), tab == LibraryTab.FAVORITES) { tab = LibraryTab.FAVORITES }
+            DbChip(stringResource(R.string.library_tab_songs), tab == LibraryTab.SONGS) { tab = LibraryTab.SONGS }
+            DbChip(stringResource(R.string.library_tab_playlists), tab == LibraryTab.PLAYLISTS) { tab = LibraryTab.PLAYLISTS }
+            DbChip(stringResource(R.string.library_tab_favorites), tab == LibraryTab.FAVORITES) { tab = LibraryTab.FAVORITES }
         }
 
         val q = query.trim()
@@ -122,20 +121,6 @@ fun LibraryScreen(
             }
         }
     }
-}
-
-@Composable
-private fun TabChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label, style = MaterialTheme.typography.labelLarge) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        modifier = Modifier.height(Dimens.TouchMin),
-    )
 }
 
 @Composable
@@ -170,20 +155,20 @@ fun TrackRow(track: Track, isCurrent: Boolean, onClick: () -> Unit) {
             Icon(
                 DbIcons.CheckCircle,
                 contentDescription = stringResource(R.string.badge_offline_ready),
-                tint = DbColors.Online,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
             )
         } else {
             Icon(
                 DbIcons.Cloud,
                 contentDescription = stringResource(R.string.source_online),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(20.dp),
             )
         }
         Text(
             formatDuration(track.durationMs),
-            style = MaterialTheme.typography.labelMedium,
+            style = TimeTextStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

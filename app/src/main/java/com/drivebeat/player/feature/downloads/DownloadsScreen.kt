@@ -72,7 +72,7 @@ private fun DownloadRow(d: Download) {
             if (d.status == DownloadStatus.DOWNLOADING) {
                 LinearProgressIndicator(
                     progress = { d.progress },
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.secondary,
                     trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     strokeCap = StrokeCap.Round,
                     modifier = Modifier.fillMaxWidth(),
@@ -85,11 +85,11 @@ private fun DownloadRow(d: Download) {
                 DbIconButton(DbIcons.Close, stringResource(R.string.action_cancel), {})
             }
             DownloadStatus.DOWNLOADING -> {
-                StatusPill(DbIcons.Download, stringResource(R.string.dl_downloading, (d.progress * 100).toInt()), MaterialTheme.colorScheme.primary)
+                StatusPill(DbIcons.Download, stringResource(R.string.dl_downloading, (d.progress * 100).toInt()), MaterialTheme.colorScheme.secondary)
                 DbIconButton(DbIcons.Close, stringResource(R.string.action_cancel), {})
             }
             DownloadStatus.COMPLETED -> {
-                StatusPill(DbIcons.CheckCircle, stringResource(R.string.dl_completed), DbColors.Online)
+                StatusPill(DbIcons.CheckCircle, stringResource(R.string.dl_completed), MaterialTheme.colorScheme.primary)
                 DbIconButton(DbIcons.Delete, stringResource(R.string.action_delete), {})
             }
             DownloadStatus.FAILED -> {

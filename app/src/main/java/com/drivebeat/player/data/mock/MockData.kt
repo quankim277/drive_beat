@@ -5,12 +5,14 @@ import com.drivebeat.player.domain.model.DownloadStatus
 import com.drivebeat.player.domain.model.Playlist
 import com.drivebeat.player.domain.model.ResolutionStatus
 import com.drivebeat.player.domain.model.SavedTrack
+import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.domain.model.Track
 
 /** Phase 1 placeholder content (invented titles). Replaced by Room data in Phase 2. */
 object MockData {
     private fun t(id: Long, title: String, artist: String, album: String, sec: Int, offline: Boolean = true) =
-        Track(id, title, artist, album, sec * 1000L, localUri = if (offline) "content://mock/$id" else null)
+        Track(id, title, artist, album, sec * 1000L, localUri = if (offline) "content://mock/$id" else null,
+            sourceType = if (offline) SourceType.LOCAL else SourceType.ONLINE)
 
     val tracks = listOf(
         t(1, "Chiều Phố Cũ", "Ban Nhạc Gió Mùa", "Đường Về", 214),
@@ -62,11 +64,20 @@ object MockData {
     )
 
     val externalYouTube = ExternalNowPlaying(
-        appName = "YouTube ReVanced",
+        appName = "YouTube",
         title = "Podcast: Chuyện Cà Phê Sáng",
         artist = "Kênh Đường Dài",
         durationMs = 1_691_000,
         canPrevious = false,
+        canSeek = true,
+    )
+
+    val externalZing = ExternalNowPlaying(
+        appName = "Zing MP3",
+        title = "Hoàng Hôn Phía Tây",
+        artist = "Lan Anh",
+        durationMs = 216_000,
+        canPrevious = true,
         canSeek = true,
     )
 }

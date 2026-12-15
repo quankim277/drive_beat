@@ -26,7 +26,6 @@ import com.drivebeat.player.domain.model.SavedTrack
 import com.drivebeat.player.ui.components.Artwork
 import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
-import com.drivebeat.player.ui.theme.DbColors
 import com.drivebeat.player.ui.theme.Dimens
 import java.text.DateFormat
 import java.util.Date
@@ -66,9 +65,9 @@ private fun SavedRow(s: SavedTrack, date: String) {
         }
         when (s.resolutionStatus) {
             ResolutionStatus.LINKED ->
-                StatusPill(DbIcons.CheckCircle, stringResource(R.string.saved_status_linked), DbColors.Online)
+                StatusPill(DbIcons.CheckCircle, stringResource(R.string.saved_status_linked), MaterialTheme.colorScheme.primary)
             ResolutionStatus.AWAITING_SOURCE -> {
-                StatusPill(DbIcons.Schedule, stringResource(R.string.saved_status_awaiting), DbColors.Offline)
+                StatusPill(DbIcons.Schedule, stringResource(R.string.saved_status_awaiting), MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { }, modifier = Modifier.heightIn(min = Dimens.TouchMin)) {
                     Icon(DbIcons.Link, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.action_link_file), modifier = Modifier.padding(start = 4.dp))
