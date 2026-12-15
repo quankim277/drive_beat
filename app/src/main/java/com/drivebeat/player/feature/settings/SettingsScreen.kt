@@ -79,9 +79,10 @@ fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Un
         }
         item {
             SectionCard(stringResource(R.string.settings_simulation)) {
-                ChipRow(stringResource(R.string.sim_sessions)) {
-                    DbChip(stringResource(R.string.source_youtube), PlayerSource.YOUTUBE in state.sessions) { state.toggleSession(PlayerSource.YOUTUBE) }
-                    DbChip(stringResource(R.string.source_zing), PlayerSource.ZING in state.sessions) { state.toggleSession(PlayerSource.ZING) }
+                ChipRow(stringResource(R.string.sim_source)) {
+                    DbChip(stringResource(R.string.source_chip_local), state.source == PlayerSource.LOCAL) { state.source = PlayerSource.LOCAL }
+                    DbChip(stringResource(R.string.source_youtube), state.source == PlayerSource.YOUTUBE) { state.source = PlayerSource.YOUTUBE }
+                    DbChip(stringResource(R.string.source_zing), state.source == PlayerSource.ZING) { state.source = PlayerSource.ZING }
                 }
                 ChipRow(stringResource(R.string.sim_network)) {
                     DbChip(stringResource(R.string.status_online), state.connectivity == Connectivity.ONLINE) { state.connectivity = Connectivity.ONLINE }

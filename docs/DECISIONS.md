@@ -36,7 +36,9 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - **Font**: Commissioner (OFL, đóng gói trong `res/font`) cho toàn bộ chữ; không dùng Red Hat Display vì thiếu tiếng Việt.
 - **Rail 64dp chỉ có icon**; giữ "Đã lưu" trên rail, nút Hàng chờ nằm trong Player.
 - **Khác Stitch có chủ đích**: touch target ≥ 48dp (thiết kế vẽ theo px); badge mạng chỉ hiển thị, không bấm;
-  không có nút Tải cho YouTube/Zing; chip nguồn phụ thuộc phiên phát của app chứ không phụ thuộc mạng; Lưu bài dùng được offline.
+  không có nút Tải cho YouTube/Zing; Lưu bài dùng được offline.
+- **Không có chip chọn nguồn trong Player** (user chốt): app không chọn nguồn phát, chỉ cho biết bài đang phát
+  thuộc nguồn nào qua nhãn trên ảnh bìa. Badge mạng nằm cùng hàng với nhãn trạng thái bài.
 - **Mini player nổi (Phase 4)**: bubble 72dp theo Stitch; bản mở rộng gom về một hàng, nút ≥ 48dp (bản Stitch cao ~137dp, che bản đồ).
 
 ## Dữ liệu thiết bị đã đo (2026-12-15)

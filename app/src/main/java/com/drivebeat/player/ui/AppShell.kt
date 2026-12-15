@@ -81,7 +81,6 @@ fun AppShell(state: AppState, language: String, onLanguage: (String) -> Unit) {
         onOpenQueue = { destination = Destination.LIBRARY },
         onOpenApp = {},
         onDownload = { destination = Destination.DOWNLOADS },
-        onSource = state::selectSource,
     )
 
     // Surface provides LocalContentColor = onBackground for every Text below.
@@ -93,7 +92,6 @@ fun AppShell(state: AppState, language: String, onLanguage: (String) -> Unit) {
                 when (destination) {
                     Destination.PLAYER -> PlayerScreen(
                         state = state.nowPlaying,
-                        sources = state.sourceOptions,
                         connectivity = state.connectivity,
                         actions = actions,
                     )

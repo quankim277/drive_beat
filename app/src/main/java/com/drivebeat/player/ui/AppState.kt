@@ -15,7 +15,6 @@ import com.drivebeat.player.domain.model.RepeatMode
 import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.domain.model.Track
 import com.drivebeat.player.feature.player.NowPlayingUi
-import com.drivebeat.player.feature.player.SourceOption
 
 /**
  * Phase 1 UI-only state holder driving every screen with mock data.
@@ -24,10 +23,8 @@ import com.drivebeat.player.feature.player.SourceOption
 @Stable
 class AppState {
     var connectivity by mutableStateOf(Connectivity.ONLINE)
+    /** Simulated origin of the current track (set from Settings > Simulation). */
     var source by mutableStateOf(PlayerSource.LOCAL)
-        private set
-    /** External apps that currently expose a media session (mocked). */
-    val sessions = mutableStateListOf(PlayerSource.YOUTUBE, PlayerSource.ZING)
     var mode by mutableStateOf(PlaybackMode.SMART)
         private set
     var autoplayOnBoot by mutableStateOf(false)
@@ -66,26 +63,9 @@ class AppState {
             PlayerSource.ZING -> MockData.externalZing
         }
 
-    /** A chip depends on the app having a session, not on the network (apps can play their own offline files). */
-    val sourceOptions: List<SourceOption>
-        get() = PlayerSource.entries.map {
-            val available = it == PlayerSource.LOCAL || (it in sessions && mode != PlaybackMode.OFFLINE_ONLY)
-            SourceOption(it, selected = it == source, available = available)
-        }
-
-    fun selectSource(s: PlayerSource) { source = s }
-
     fun selectMode(m: PlaybackMode) {
         mode = m
         if (m == PlaybackMode.OFFLINE_ONLY) source = PlayerSource.LOCAL
-    }
-
-    fun toggleSession(s: PlayerSource) {
-        if (sessions.remove(s)) {
-            if (source == s) source = PlayerSource.LOCAL
-        } else {
-            sessions.add(s)
-        }
     }
 
     fun play(track: Track) {

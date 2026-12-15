@@ -112,54 +112,20 @@ fun ConnectivityBadge(connectivity: Connectivity, modifier: Modifier = Modifier,
     }
 }
 
-/**
- * Pill chip for sources, tabs and options. Drawn 40dp high, touch target 48dp.
- * [cyan] uses the external/online accent for the selected state instead of lime.
- */
+/** Pill chip for tabs and options. Drawn 40dp high, touch target 48dp. */
 @Composable
-fun DbChip(
-    label: String,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    icon: ImageVector? = null,
-    enabled: Boolean = true,
-    cyan: Boolean = false,
-    onClick: () -> Unit,
-) {
+fun DbChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val container = when {
-        !enabled -> colors.surfaceContainerLow
-        !selected -> colors.surfaceContainerHigh
-        cyan -> colors.secondaryContainer
-        else -> colors.primaryContainer
-    }
-    val content = when {
-        !enabled -> DbColors.TextDisabled
-        !selected -> colors.onSurfaceVariant
-        cyan -> colors.onSecondaryContainer
-        else -> colors.onPrimaryContainer
-    }
-    val border = when {
-        !enabled || !selected -> colors.outlineVariant
-        cyan -> colors.secondary
-        else -> colors.primary
-    }
     Surface(
         selected = selected,
         onClick = onClick,
-        enabled = enabled,
         modifier = modifier,
         shape = CircleShape,
-        color = container,
-        contentColor = content,
-        border = BorderStroke(1.dp, border),
+        color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
     ) {
-        Row(
-            Modifier.height(Dimens.Chip).padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Box(Modifier.height(Dimens.Chip).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
             Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }

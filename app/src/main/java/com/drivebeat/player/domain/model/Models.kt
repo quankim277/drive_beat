@@ -49,7 +49,7 @@ enum class PlaybackMode { SMART, OFFLINE_ONLY, EXTERNAL_CONTROL }
 /** Distinguishes "no network" from "network without validated Internet". */
 enum class Connectivity { ONLINE, NO_INTERNET, OFFLINE }
 
-/** Sources the driver can pick on the player: own library or a known external session. */
+/** Origin of the current track: own library or a known external session. Reported, not chosen by the driver. */
 enum class PlayerSource { LOCAL, YOUTUBE, ZING }
 
 enum class RepeatMode { OFF, ALL, ONE }

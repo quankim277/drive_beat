@@ -20,9 +20,7 @@
     <string name="track_download_available">Download available</string>
     <string name="track_needs_network">Needs a connection</string>
     <string name="track_control_only">Playback control only</string>
-    <string name="sim_sessions">External apps with a session</string>
-    <string name="source_unavailable">%1$s, no active session</string>
-    <string name="source_external">Controlling %1$s</string>
+    <string name="sim_source">Now playing source</string>
 
     <!-- Player actions -->
     <string name="action_play">Play</string>

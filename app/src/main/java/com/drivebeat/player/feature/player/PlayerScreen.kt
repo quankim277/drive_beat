@@ -31,19 +31,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drivebeat.player.R
 import com.drivebeat.player.core.format.formatDuration
 import com.drivebeat.player.domain.model.Connectivity
-import com.drivebeat.player.domain.model.PlayerSource
 import com.drivebeat.player.domain.model.RepeatMode
 import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.ui.components.Artwork
 import com.drivebeat.player.ui.components.ConnectivityBadge
-import com.drivebeat.player.ui.components.DbChip
 import com.drivebeat.player.ui.components.DbIconButton
 import com.drivebeat.player.ui.components.DbPillButton
 import com.drivebeat.player.ui.components.DbSlider
@@ -74,9 +70,6 @@ data class NowPlayingUi(
     val isOfflineReady: Boolean = false,
 )
 
-/** One entry of the source switcher; [available] is false when the app has no media session. */
-data class SourceOption(val source: PlayerSource, val selected: Boolean, val available: Boolean)
-
 class PlayerActions(
     val onPlayPause: () -> Unit,
     val onPrevious: () -> Unit,
@@ -89,91 +82,66 @@ class PlayerActions(
     val onOpenQueue: () -> Unit,
     val onOpenApp: () -> Unit,
     val onDownload: () -> Unit,
-    val onSource: (PlayerSource) -> Unit,
 )
 
-/** Full player: source switcher + network on top, artwork left (~40%), metadata + controls right (~60%). */
+/** Full player: artwork + source label left (~40%), metadata + controls right (~60%). */
 @Composable
 fun PlayerScreen(
     state: NowPlayingUi,
-    sources: List<SourceOption>,
     connectivity: Connectivity,
     actions: PlayerActions,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = Dimens.GapSmall)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(Dimens.TouchMin),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            sources.forEach { SourceChip(it, actions.onSource) }
-            Spacer(Modifier.weight(1f))
-            ConnectivityBadge(connectivity)
+    Row(
+        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = Dimens.Gutter),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.GapLarge),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BoxWithConstraints(Modifier.weight(0.4f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            ArtworkWithSource(state, Modifier.size(minOf(maxWidth, maxHeight)))
         }
-        Row(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = Dimens.GapSmall),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.GapLarge),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            modifier = Modifier.weight(0.6f).fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            BoxWithConstraints(Modifier.weight(0.4f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                ArtworkWithSource(state, Modifier.size(minOf(maxWidth, maxHeight)))
-            }
-            Column(
-                modifier = Modifier.weight(0.6f).fillMaxHeight(),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     AvailabilityPill(state, connectivity)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        state.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        state.artist,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    ConnectivityBadge(connectivity)
                 }
-                SecondaryControls(state, connectivity, actions)
-                Progress(state, actions.onSeek)
-                MainControls(state, actions)
+                Spacer(Modifier.height(Dimens.Gap))
+                Text(
+                    state.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    state.artist,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+            SecondaryControls(state, connectivity, actions)
+            Progress(state, actions.onSeek)
+            MainControls(state, actions)
         }
     }
 }
 
-@Composable
-private fun SourceChip(option: SourceOption, onSource: (PlayerSource) -> Unit) {
-    val (icon, text) = when (option.source) {
-        PlayerSource.LOCAL -> DbIcons.Folder to R.string.source_chip_local
-        PlayerSource.YOUTUBE -> DbIcons.Video to R.string.source_youtube
-        PlayerSource.ZING -> DbIcons.Album to R.string.source_zing
-    }
-    val label = stringResource(text)
-    val unavailable = stringResource(R.string.source_unavailable, label)
-    DbChip(
-        label = label,
-        selected = option.selected,
-        modifier = if (option.available) Modifier else Modifier.semantics { contentDescription = unavailable },
-        icon = icon,
-        enabled = option.available,
-        cyan = option.source != PlayerSource.LOCAL,
-        onClick = { onSource(option.source) },
-    )
-}
-
+/** The label only reports where the current track comes from; DriveBeat does not switch sources. */
 @Composable
 private fun ArtworkWithSource(state: NowPlayingUi, modifier: Modifier) {
     val (icon, text) = when (state.sourceType) {
         SourceType.LOCAL -> DbIcons.Folder to stringResource(R.string.source_local)
         SourceType.ONLINE -> DbIcons.Cloud to stringResource(R.string.source_online)
-        SourceType.EXTERNAL -> DbIcons.Smartphone to stringResource(R.string.source_external, state.sourceApp.orEmpty())
+        SourceType.EXTERNAL -> DbIcons.Smartphone to state.sourceApp.orEmpty()
     }
     val colors = MaterialTheme.colorScheme
     val tint = if (state.sourceType == SourceType.LOCAL) colors.primary else colors.secondary
@@ -196,7 +164,7 @@ private fun ArtworkWithSource(state: NowPlayingUi, modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-            Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
