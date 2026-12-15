@@ -47,6 +47,7 @@ import com.drivebeat.player.ui.components.EmptyState
 import com.drivebeat.player.ui.components.PlayPauseButton
 import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
+import com.drivebeat.player.ui.icons.sourceIcon
 import com.drivebeat.player.ui.theme.Dimens
 import com.drivebeat.player.ui.theme.TimeTextStyle
 
@@ -154,16 +155,17 @@ fun NothingPlaying(connectivity: Connectivity, onPlay: () -> Unit, modifier: Mod
     }
 }
 
-/** The label only reports where the current track comes from; DriveBeat does not switch sources. */
+/** The icon only reports where the current track comes from; DriveBeat does not switch sources. */
 @Composable
 private fun ArtworkWithSource(state: NowPlayingUi, modifier: Modifier) {
-    val (icon, text) = when (state.sourceType) {
-        SourceType.LOCAL -> DbIcons.Folder to stringResource(R.string.source_local)
-        SourceType.ONLINE -> DbIcons.Cloud to stringResource(R.string.source_online)
-        SourceType.EXTERNAL -> DbIcons.Smartphone to state.sourceApp.orEmpty()
+    val name = when (state.sourceType) {
+        SourceType.LOCAL -> stringResource(R.string.source_local)
+        SourceType.ONLINE -> stringResource(R.string.source_online)
+        SourceType.EXTERNAL -> state.sourceApp.orEmpty()
     }
     val colors = MaterialTheme.colorScheme
-    val tint = if (state.sourceType == SourceType.LOCAL) colors.primary else colors.secondary
+    val isLocal = state.sourceType == SourceType.LOCAL
+    val tint = if (isLocal) colors.primary else colors.secondary
     val shape = RoundedCornerShape(Dimens.CornerLarge)
     val labelShape = RoundedCornerShape(Dimens.CornerSmall)
     Box(modifier) {
@@ -173,18 +175,16 @@ private fun ArtworkWithSource(state: NowPlayingUi, modifier: Modifier) {
             corner = Dimens.CornerLarge,
             uri = state.artworkUri,
         )
-        Row(
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(Dimens.GapSmall)
-                .background(colors.background, labelShape)
-                .border(1.dp, colors.outlineVariant, labelShape)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .size(36.dp)
+                .background(if (isLocal) colors.primaryContainer else colors.secondaryContainer, labelShape)
+                .border(1.dp, tint, labelShape),
+            contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-            Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(sourceIcon(state.sourceType, state.sourceApp), contentDescription = name, tint = tint, modifier = Modifier.size(22.dp))
         }
     }
 }
@@ -197,7 +197,7 @@ private fun AvailabilityPill(state: NowPlayingUi, connectivity: Connectivity) {
         state.sourceType == SourceType.EXTERNAL ->
             StatusPill(DbIcons.Smartphone, stringResource(R.string.track_control_only), colors.onSurfaceVariant)
         state.isOfflineReady ->
-            StatusPill(DbIcons.CheckCircle, stringResource(R.string.badge_offline_ready), colors.onPrimaryContainer)
+            StatusPill(DbIcons.OfflinePin, stringResource(R.string.badge_offline_ready), colors.onPrimaryContainer)
         connectivity == Connectivity.ONLINE ->
             StatusPill(DbIcons.Download, stringResource(R.string.track_download_available), colors.secondary)
         else -> StatusPill(DbIcons.CloudOff, stringResource(R.string.track_needs_network), colors.onSurfaceVariant)
@@ -323,7 +323,7 @@ fun MiniPlayerBar(
             ) {
                 Artwork(
                     state.artworkSeed, Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall,
-                    icon = if (state.sourceType == SourceType.EXTERNAL) DbIcons.Smartphone else DbIcons.MusicNote,
+                    icon = if (state.sourceType == SourceType.EXTERNAL) sourceIcon(state.sourceType, state.sourceApp) else DbIcons.MusicNote,
                     uri = state.artworkUri,
                 )
                 Column(Modifier.weight(1f)) {

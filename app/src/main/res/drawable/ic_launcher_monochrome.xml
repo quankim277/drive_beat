@@ -1,0 +1,28 @@
+<!-- "DriveBeat Brand Icon Set" from Stitch: its 88-unit artwork mapped onto the visible 72dp of the 108dp canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.8182"
+        android:scaleY="0.8182"
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:pathData="M22,59C17.5,52.5 16,44 18,35.5C21.2,22.2 33.4,14 47,15.6C60.6,17.2 70.8,28.8 70.8,42.5C70.8,48.6 68.8,54.3 65.4,58.9"
+            android:strokeAlpha="0.5"
+            android:strokeWidth="4"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M28,40.5a2.5,2.5 0 0 1 5,0v9a2.5,2.5 0 0 1 -5,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M37,31.5a2.5,2.5 0 0 1 5,0v25a2.5,2.5 0 0 1 -5,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M47,31.5C47,29.9 48.8,28.9 50.2,29.8L63.2,38.3C64.4,39.1 64.4,40.9 63.2,41.7L50.2,50.2C48.8,51.1 47,50.1 47,48.5V31.5Z" />
+    </group>
+</vector>

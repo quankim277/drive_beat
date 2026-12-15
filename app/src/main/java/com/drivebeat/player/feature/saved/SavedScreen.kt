@@ -21,12 +21,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drivebeat.player.R
+import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.domain.model.ResolutionStatus
 import com.drivebeat.player.domain.model.SavedTrack
 import com.drivebeat.player.ui.components.Artwork
 import com.drivebeat.player.ui.components.EmptyState
 import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
+import com.drivebeat.player.ui.icons.sourceIcon
 import com.drivebeat.player.ui.theme.Dimens
 import java.text.DateFormat
 import java.util.Date
@@ -54,7 +56,7 @@ private fun SavedRow(s: SavedTrack, date: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
-        Artwork(s.title.hashCode(), Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall, icon = DbIcons.Smartphone)
+        Artwork(s.title.hashCode(), Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall, icon = sourceIcon(SourceType.EXTERNAL, s.sourceApp))
         Column(Modifier.weight(1f)) {
             Text(s.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(

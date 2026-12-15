@@ -2,19 +2,22 @@ package com.drivebeat.player.ui.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
+import com.drivebeat.player.domain.model.SourceType
 
 /**
- * Small in-house icon set (Material icon path data, Apache-2.0) so we avoid the large
- * material-icons-extended dependency. Each icon is a 24x24 viewport, tinted by Icon().
+ * Small in-house icon set: the "DriveBeat Brand Icon Set" from Stitch, completed with Material icon
+ * path data (Apache-2.0) so we avoid the large material-icons-extended dependency. Each icon is a 24x24 viewport, tinted by Icon().
  */
 object DbIcons {
-    val Play by icon("M8,5v14l11,-7z")
+    val Play by icon("M7,5l12,7l-12,7z")
     val Pause by icon("M6,19h4V5H6v14zM14,5v14h4V5h-4z")
-    val SkipNext by icon("M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z")
-    val SkipPrevious by icon("M6,6h2v12H6zM9.5,12l8.5,6V6z")
+    val SkipNext by icon("M6,6l8,6l-8,6zM16.5,6h0.5a1,1 0 0 1 1,1v10a1,1 0 0 1 -1,1h-0.5a1,1 0 0 1 -1,-1V7a1,1 0 0 1 1,-1z")
+    val SkipPrevious by icon("M18,6l-8,6l8,6zM7,6h0.5a1,1 0 0 1 1,1v10a1,1 0 0 1 -1,1H7a1,1 0 0 1 -1,-1V7a1,1 0 0 1 1,-1z")
     val Shuffle by icon(
         "M10.59,9.17L5.41,4 4,5.41l5.17,5.17 1.42,-1.41zM14.5,4l2.04,2.04L4,18.59 5.41,20 17.96,7.46 20,9.5V4h-5.5z" +
             "M14.83,13.41l-1.41,1.41 3.13,3.13L14.5,20H20v-5.5l-2.04,2.04 -3.13,-3.13z",
@@ -23,21 +26,12 @@ object DbIcons {
     val RepeatOne by icon(
         "M7,7h10v3l4,-4 -4,-4v3H5v6h2V7zM17,17H7v-3l-4,4 4,4v-3h12v-6h-2v4zM13,15V9h-1l-2,1v1h1.5v4H13z",
     )
-    val Favorite by icon(
-        "M12,21.35l-1.45,-1.32C5.4,15.36 2,12.28 2,8.5 2,5.42 4.42,3 7.5,3c1.74,0 3.41,0.81 4.5,2.09" +
-            "C13.09,3.81 14.76,3 16.5,3 19.58,3 22,5.42 22,8.5c0,3.78 -3.4,6.86 -8.55,11.54L12,21.35z",
-    )
-    val FavoriteBorder by icon(
-        "M16.5,3c-1.74,0 -3.41,0.81 -4.5,2.09C10.91,3.81 9.24,3 7.5,3 4.42,3 2,5.42 2,8.5c0,3.78 3.4,6.86 8.55,11.54" +
-            "L12,21.35l1.45,-1.32C18.6,15.36 22,12.28 22,8.5 22,5.42 19.58,3 16.5,3zM12.1,18.55l-0.1,0.1 -0.1,-0.1" +
-            "C7.14,14.24 4,11.39 4,8.5 4,6.5 5.5,5 7.5,5c1.54,0 3.04,0.99 3.57,2.36h1.87C13.46,5.99 14.96,5 16.5,5" +
-            "c2,0 3.5,1.5 3.5,3.5 0,2.89 -3.14,5.74 -7.9,10.05z",
-    )
+    private const val HEART = "M12,20.5s-7,-4.5 -7,-10a4,4 0 0 1 7,-2.6A4,4 0 0 1 19,10.5c0,5.5 -7,10 -7,10z"
+    val Favorite by icon(fill = HEART, stroke = HEART)
+    val FavoriteBorder by icon(stroke = HEART)
     val Download by icon("M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z")
     val Bookmark by icon("M17,3H7c-1.1,0 -1.99,0.9 -1.99,2L5,21l7,-3 7,3V5c0,-1.1 -0.9,-2 -2,-2z")
-    val BookmarkAdd by icon(
-        "M17,3H7c-1.1,0 -1.99,0.9 -1.99,2L5,21l7,-3 7,3V5c0,-1.1 -0.9,-2 -2,-2zM15,11h-2v2h-2v-2H9V9h2V7h2v2h2v2z",
-    )
+    val BookmarkAdd by icon(stroke = "M6,4h12a1,1 0 0 1 1,1v15l-7,-4l-7,4V5a1,1 0 0 1 1,-1zM12,8v4M10,10h4")
     val Library by icon(
         "M20,2H8c-1.1,0 -2,0.9 -2,2v12c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2zm-2,5h-3v5.5" +
             "c0,1.38 -1.12,2.5 -2.5,2.5S10,13.88 10,12.5s1.12,-2.5 2.5,-2.5c0.57,0 1.08,0.19 1.5,0.51V5h4v2z" +
@@ -118,6 +112,33 @@ object DbIcons {
         "M20,6h-8l-2,-2H4c-1.1,0 -1.99,0.9 -1.99,2L2,18c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8" +
             "c0,-1.1 -0.9,-2 -2,-2zM20,18H4V8h16v10z",
     )
+    // Where a track comes from
+    val SourceLocal by icon(
+        stroke = "M3,7a2,2 0 0 1 2,-2h4l2,2h8a2,2 0 0 1 2,2v8a2,2 0 0 1 -2,2H5a2,2 0 0 1 -2,-2V7z" +
+            "M12,11v4M10,13.5l2,1.5l2,-1.5",
+    )
+    val SourceYouTube by icon(
+        fill = "M10,9l6,3l-6,3z",
+        stroke = "M6.5,5h11a4,4 0 0 1 4,4v6a4,4 0 0 1 -4,4h-11a4,4 0 0 1 -4,-4V9a4,4 0 0 1 4,-4z",
+    )
+    val SourceZing by icon(stroke = "M3,12a9,9 0 1 0 18,0a9,9 0 1 0 -18,0M8.5,9h7l-7,6h7")
+    val OfflinePin by icon(stroke = "M12,3a9,9 0 1 0 9,9M12,8v5M9.5,10.5l2.5,2.5l2.5,-2.5M8.5,16.5h7")
+
+    /** Logo without its speed ring, for small sizes. Same artwork as drawable/ic_notification. */
+    val Brand by lazy(LazyThreadSafetyMode.NONE) {
+        ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 52f, viewportHeight = 52f)
+            .addGroup(translationX = -20.5f, translationY = -18f)
+            .addPath(
+                nodes(
+                    "M24,39a3,3 0 0 1 6,0v10a3,3 0 0 1 -6,0zM35,29a3,3 0 0 1 6,0v30a3,3 0 0 1 -6,0z" +
+                        "M48,29.5C48,27.6 50.1,26.5 51.7,27.5L67.7,37.8C69.1,38.7 69.1,40.8 67.7,41.7L51.7,52C50.1,53 48,51.9 48,50V29.5Z",
+                ),
+                fill = SolidColor(Color.Black),
+            )
+            .clearGroup()
+            .build()
+    }
+
     val ArrowBack by icon("M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z")
     val Add by icon("M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
     val OpenInNew by icon(
@@ -126,14 +147,28 @@ object DbIcons {
     )
 }
 
-private fun icon(pathData: String) = lazy(LazyThreadSafetyMode.NONE) {
-    ImageVector.Builder(
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f,
-    ).addPath(
-        pathData = PathParser().parsePathString(pathData).toNodes(),
-        fill = SolidColor(Color.Black),
-    ).build()
+private fun nodes(pathData: String) = PathParser().parsePathString(pathData).toNodes()
+
+private fun icon(fill: String? = null, stroke: String? = null) = lazy(LazyThreadSafetyMode.NONE) {
+    ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).apply {
+        fill?.let { addPath(nodes(it), fill = SolidColor(Color.Black)) }
+        stroke?.let {
+            addPath(
+                nodes(it),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            )
+        }
+    }.build()
+}
+
+/** Icon of the place a track comes from; [app] is the display name of an external player. */
+fun sourceIcon(type: SourceType, app: String?): ImageVector = when {
+    type == SourceType.LOCAL -> DbIcons.SourceLocal
+    type == SourceType.ONLINE -> DbIcons.Cloud
+    app.orEmpty().contains("youtube", ignoreCase = true) -> DbIcons.SourceYouTube
+    app.orEmpty().contains("zing", ignoreCase = true) -> DbIcons.SourceZing
+    else -> DbIcons.Smartphone
 }

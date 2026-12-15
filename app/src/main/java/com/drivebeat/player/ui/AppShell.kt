@@ -173,7 +173,7 @@ private fun IconRail(selected: Destination, onSelect: (Destination) -> Unit) {
                     .border(1.dp, MaterialTheme.colorScheme.primary, shape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(DbIcons.GraphicEq, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Icon(DbIcons.Brand, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
             Destination.entries.forEach { d ->
                 if (d == Destination.SETTINGS) Spacer(Modifier.weight(1f))
