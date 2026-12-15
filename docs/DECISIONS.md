@@ -12,6 +12,13 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - **Navigation**: không dùng navigation-compose; NavigationRail + state-based routing (Phase 1).
 - **Playback**: Media3 ExoPlayer chỉ trong `PlaybackService`; external sessions qua platform `MediaController`.
 
+## 2026-12-15 — Sau Phase 0b (xem docs/poc/PHASE0B-REPORT.md)
+- **Probe chỉ nằm trong source set `debug`**; release manifest không có quyền overlay/listener của probe.
+- **Overlay dùng ComposeView** (service tự làm LifecycleOwner + SavedStateRegistryOwner), kéo bằng toạ độ raw.
+- **External session định danh bằng token/package**, không theo vị trí (thứ tự thay đổi khi app khác phát); lọc session của chính DriveBeat; debounce metadata khi chuyển bài.
+- **Không dựa vào BOOT_COMPLETED để khôi phục nhanh** (trễ ~122 s sau boot); snapshot ghi định kỳ.
+- Audio chỉ có route SPEAKER (firmware chuyển qua CarPlay) → không cần UI chọn output.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.

@@ -20,3 +20,6 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Probe logs may contain listening history
+docs/poc/logs/

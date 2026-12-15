@@ -5,7 +5,7 @@ Trạng thái: ⬜ chưa bắt đầu · 🟡 đang làm · ✅ xong (đã verif
 | Phase | Nội dung | Tiêu chí chấp nhận (trên box) | Trạng thái |
 |---|---|---|---|
 | 0a | Nền móng: Git, Java 17, landscape, bỏ template, CLAUDE.md, tools/*.ps1 | build + install + launch OK; commit đầu tiên | ✅ |
-| 0b | PoC "Probe": overlay, external sessions, audio focus, boot receiver, connectivity | Báo cáo PoC có số liệu thật | ⬜ |
+| 0b | PoC "Probe": overlay, external sessions, audio focus, boot receiver, connectivity | Báo cáo PoC có số liệu thật | 🟡 bàn làm việc xong, chờ test trong xe — `docs/poc/PHASE0B-REPORT.md` |
 | 1 | UI shell: theme, NavigationRail, Full Player 40/60, các tab với mock data | Không clip tại 800×480 | ⬜ |
 | 2 | Local playback: import MediaStore + SAF, Room, ExoPlayer, queue/seek/shuffle/repeat, playlist, favorite, search | Phát MP3/AAC/FLAC khi tắt Wi-Fi | ⬜ |
 | 3 | Background: PlaybackService FGS, notification, audio focus, snapshot định kỳ, restore sau reboot | Sống sót 30 phút ở nền; restore đúng vị trí | ⬜ |

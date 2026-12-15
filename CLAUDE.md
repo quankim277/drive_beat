@@ -17,6 +17,9 @@ Trả lời user bằng tiếng Việt.
 - Logcat theo process app: `.\tools\logcat.ps1`
 - Screenshot: `.\tools\screenshot.ps1 -Name <phase>-<screen>` → `docs\screens\`
 - Probe: `adb shell dumpsys media_session`, `adb shell dumpsys activity services com.drivebeat.player`
+- DB Probe (debug-only, `app/src/debug/.../probe/`): `adb shell am start -n com.drivebeat.player/.probe.ProbeActivity`;
+  lấy log: `.\tools\probe-log.ps1` (log nằm trong `docs\poc\logs\`, bị gitignore)
+- Lưu ý `uiautomator dump` có thể treo khi UI đang chạy animation; khi bấm tọa độ, chờ list cuộn xong.
 
 ## Kiến trúc
 - 1 module `:app`, package `com.drivebeat.player`, MVVM + Repository, DI thủ công qua `AppContainer`.
