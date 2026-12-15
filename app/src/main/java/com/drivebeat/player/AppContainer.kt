@@ -5,6 +5,7 @@ import com.drivebeat.player.core.network.ConnectivityMonitor
 import com.drivebeat.player.core.permissions.AudioPermission
 import com.drivebeat.player.data.database.DriveBeatDatabase
 import com.drivebeat.player.data.repository.LibraryRepository
+import com.drivebeat.player.data.repository.PlaybackSnapshotStore
 import com.drivebeat.player.data.repository.SettingsRepository
 import com.drivebeat.player.data.source.ArtworkLoader
 import com.drivebeat.player.data.source.FolderScanner
@@ -17,6 +18,7 @@ class AppContainer(context: Context) {
     val audioPermission = AudioPermission(context)
     val connectivity = ConnectivityMonitor(context)
     val settings = SettingsRepository(context)
+    val snapshots = PlaybackSnapshotStore(context)
     val artwork = ArtworkLoader(context)
     val library by lazy {
         val id3 = Id3TagReader(context)

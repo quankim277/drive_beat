@@ -47,12 +47,11 @@ class PlayerViewModel(
         playback.connect()
     }
 
-    /** Resumes the queue, or starts the whole library when nothing is queued yet. */
+    /** Resumes the queue; with nothing queued, the last one or the whole library. */
     fun playPause(onLibraryEmpty: () -> Unit) {
         if (playback.state.value.current != null) return playback.togglePlay()
         viewModelScope.launch {
-            val tracks = library.tracks.first()
-            if (tracks.isEmpty()) onLibraryEmpty() else play(tracks, 0)
+            if (library.tracks.first().isEmpty()) onLibraryEmpty() else playback.resume()
         }
     }
 

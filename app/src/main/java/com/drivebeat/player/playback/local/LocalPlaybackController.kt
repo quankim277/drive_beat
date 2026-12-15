@@ -77,6 +77,9 @@ class LocalPlaybackController(private val context: Context) {
         c.play()
     }
 
+    /** Continues the current queue; with an empty one the service brings back the last queue or the library. */
+    fun resume() = withController { it.play() }
+
     /** Also restarts a finished queue and retries after an error. */
     fun togglePlay() = withController { Util.handlePlayPauseButtonAction(it) }
     fun next() = withController { it.seekToNext() }
@@ -145,11 +148,20 @@ class LocalPlaybackController(private val context: Context) {
                 ?: player.mediaMetadata.durationMs ?: 0,
             hasNext = player.hasNextMediaItem(),
             shuffle = player.shuffleModeEnabled,
-            repeat = when (player.repeatMode) {
-                Player.REPEAT_MODE_ALL -> RepeatMode.ALL
-                Player.REPEAT_MODE_ONE -> RepeatMode.ONE
-                else -> RepeatMode.OFF
-            },
+            repeat = player.repeatMode.toRepeatMode(),
         )
     }
+}
+
+fun @receiver:Player.RepeatMode Int.toRepeatMode(): RepeatMode = when (this) {
+    Player.REPEAT_MODE_ALL -> RepeatMode.ALL
+    Player.REPEAT_MODE_ONE -> RepeatMode.ONE
+    else -> RepeatMode.OFF
+}
+
+@Player.RepeatMode
+fun RepeatMode.toPlayerRepeatMode(): Int = when (this) {
+    RepeatMode.ALL -> Player.REPEAT_MODE_ALL
+    RepeatMode.ONE -> Player.REPEAT_MODE_ONE
+    RepeatMode.OFF -> Player.REPEAT_MODE_OFF
 }

@@ -1,0 +1,34 @@
+package com.drivebeat.player.service
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.media.AudioManager
+import com.drivebeat.player.DriveBeatApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** Continues the last queue after a reboot, only when the user turned autoplay on. */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val container = (context.applicationContext as DriveBeatApp).container
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                // This broadcast can arrive minutes after boot: never talk over music already started elsewhere.
+                val busy = context.getSystemService(AudioManager::class.java).isMusicActive
+                if (!busy && container.settings.settings.first().autoplayOnBoot) {
+                    container.localPlayback.resume()
+                    // Stay alive until the foreground service has taken over.
+                    withTimeoutOrNull(8_000) { container.localPlayback.state.first { it.isPlaying } }
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
