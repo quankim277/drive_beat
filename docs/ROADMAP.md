@@ -8,7 +8,7 @@ Trạng thái: ⬜ chưa bắt đầu · 🟡 đang làm · ✅ xong (đã verif
 | 0b | PoC "Probe": overlay, external sessions, audio focus, boot receiver, connectivity | Báo cáo PoC có số liệu thật | 🟡 bàn làm việc xong, chờ test trong xe — `docs/poc/PHASE0B-REPORT.md` |
 | 1 | UI shell: theme, NavigationRail, Full Player 40/60, các tab với mock data | Không clip tại 800×480 | ✅ đã áp dụng thiết kế Stitch — ảnh `docs/screens/phase1b-*.png` |
 | 2 | Local playback: import MediaStore + SAF, Room, ExoPlayer, queue/seek/shuffle/repeat, playlist, favorite, search | Phát MP3/AAC/FLAC khi tắt Wi-Fi | ✅ trên box (2026-12-15); chưa nghe thử trong xe |
-| 3 | Background: PlaybackService FGS, notification, audio focus, snapshot định kỳ, restore sau reboot | Sống sót 30 phút ở nền; restore đúng vị trí | 🟡 restore đạt (kill, reboot); đang chạy lại bài thử 30 phút; chưa test trong xe |
+| 3 | Background: PlaybackService FGS, notification, audio focus, snapshot định kỳ, restore sau reboot | Sống sót 30 phút ở nền; restore đúng vị trí | ✅ trên box (2026-12-15): phát nền 49 phút liên tục, restore đúng sau kill và reboot; chưa test trong xe |
 | 4 | Overlay: bubble kéo thả, mini player, auto-collapse, bật/tắt, xử lý thiếu quyền | Không che bản đồ; từ chối quyền không crash | ⬜ |
 | 5 | External: Notification Access, điều khiển YouTube ReVanced & Zing, Save Track | Nút chỉ bật khi session hỗ trợ | ⬜ |
 | 6 | Smart mode, ConnectivityMonitor, offline fallback | Unit test bảng Smart playback + test rút mạng thật | ⬜ |
