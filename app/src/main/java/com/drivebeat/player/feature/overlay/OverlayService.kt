@@ -38,6 +38,7 @@ import com.drivebeat.player.DriveBeatApp
 import com.drivebeat.player.MainActivity
 import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
+import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.feature.player.NowPlayingUi
 import com.drivebeat.player.feature.player.toUi
@@ -84,6 +85,8 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
     /** Where the user left the window; the real position may differ to keep it on screen. */
     private var wanted: OverlayPosition? = null
+    private var bubbleSize = BubbleSize.LARGE
+    private val bubblePx get() = px(MiniPlayerSize.bubble(bubbleSize))
     private var dragOrigin = OverlayPosition(0, 0)
 
     private val params = WindowManager.LayoutParams(
@@ -106,14 +109,15 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         showNotification()
         container.localPlayback.connect()
         scope.launch {
+            // Size and position must be known before the first window is shown.
+            bubbleSize = container.settings.settings.first().bubbleSize
+            wanted = container.settings.overlayPosition.first()?.let { (x, y) -> OverlayPosition(x, y) }
+            launch { container.appVisible.collect { visible -> if (visible) hide() else show() } }
             container.settings.settings.collect {
                 collapseAfterMs = it.overlayCollapseSec * 1_000L
+                if (it.bubbleSize != bubbleSize) resizeBubble(it.bubbleSize)
                 if (!it.overlayEnabled) stopSelf()
             }
-        }
-        scope.launch {
-            wanted = container.settings.overlayPosition.first()?.let { (x, y) -> OverlayPosition(x, y) }
-            container.appVisible.collect { visible -> if (visible) hide() else show() }
         }
     }
 
@@ -189,11 +193,19 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         }
     }
 
+    private fun resizeBubble(size: BubbleSize) {
+        val oldPx = bubblePx
+        bubbleSize = size
+        wanted = wanted?.let { area().resized(it, oldPx, bubblePx) }
+        wanted?.let { scope.launch { container.settings.setOverlayPosition(it.x, it.y) } }
+        place()
+    }
+
     private fun updateParams() {
         val area = area()
-        params.width = px(if (expanded) MiniPlayerSize.BarWidth else MiniPlayerSize.Bubble).coerceAtMost(area.right - area.left)
-        params.height = px(if (expanded) MiniPlayerSize.BarHeight else MiniPlayerSize.Bubble)
-        val fitted = area.fit(wanted ?: area.defaultPosition(px(MiniPlayerSize.Bubble)), params.width, params.height)
+        params.width = (if (expanded) px(MiniPlayerSize.BarWidth) else bubblePx).coerceAtMost(area.right - area.left)
+        params.height = if (expanded) px(MiniPlayerSize.BarHeight) else bubblePx
+        val fitted = area.fit(wanted ?: area.defaultPosition(bubblePx), params.width, params.height)
         params.x = fitted.x
         params.y = fitted.y
     }

@@ -20,6 +20,14 @@ class OverlayPlacementTest {
     @Test fun `window wider than the screen starts at the left edge`() =
         assertEquals(OverlayPosition(4, 30), area.fit(OverlayPosition(50, 30), 2000, 80))
 
+    @Test fun `resizing keeps the centre`() =
+        assertEquals(OverlayPosition(109, 209), area.resized(OverlayPosition(100, 200), 80, 62))
+
+    @Test fun `resizing keeps a bubble docked on the right edge`() {
+        assertEquals(OverlayPosition(734, 209), area.resized(OverlayPosition(716, 200), 80, 62))
+        assertEquals(OverlayPosition(716, 200), area.resized(OverlayPosition(734, 209), 62, 80))
+    }
+
     @Test fun `default is fully visible on the right`() =
         assertEquals(OverlayPosition(716, 178), area.defaultPosition(80))
 }

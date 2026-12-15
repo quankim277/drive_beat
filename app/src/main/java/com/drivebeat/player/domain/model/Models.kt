@@ -2,6 +2,9 @@ package com.drivebeat.player.domain.model
 
 /** Domain models (DriveBeat.md §6). Saved tracks and downloads get persistence in phases 5 and 7. */
 
+/** Size of the floating bubble; the opened mini player is the same for both. */
+enum class BubbleSize { SMALL, LARGE }
+
 enum class SourceType { LOCAL, ONLINE, EXTERNAL }
 
 data class Track(

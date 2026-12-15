@@ -69,6 +69,7 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 
 ## 2026-12-15 — Phase 4: nút nổi và mini player
 - `OverlayService` riêng (FGS `specialUse`), một cửa sổ đổi kích thước giữa bubble 72dp và thanh 480×72dp. Tự ẩn khi DriveBeat đang trên màn hình.
+- Cỡ nút nổi chọn được trong Cài đặt: Nhỏ 56dp hoặc Lớn 72dp (mặc định). Thanh mở rộng giữ nguyên cỡ để nút vẫn ≥ 48dp.
 - Kéo được cả bubble lẫn thanh (`DragFrame` chặn cử chỉ khi vượt touch slop); vị trí lưu trong DataStore và luôn được kẹp trong màn hình.
 - Vị trí mặc định: mép phải, phía trên giữa; không che rail của launcher và nút +/- của bản đồ.
 - Bubble chỉ có ảnh bìa và viền (lime = đang phát), không có chấm mạng như Stitch vì trạng thái mạng phải có chữ + icon; mini player có badge đầy đủ.

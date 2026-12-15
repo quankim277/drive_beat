@@ -34,7 +34,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
+import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.PlaybackMode
+import com.drivebeat.player.ui.components.DbChip
 import com.drivebeat.player.ui.components.DbPillButton
 import com.drivebeat.player.ui.components.DbSlider
 import com.drivebeat.player.ui.components.SectionCard
@@ -67,6 +69,19 @@ fun SettingsScreen(viewModel: SettingsViewModel, language: String, onLanguage: (
             SectionCard(stringResource(R.string.settings_overlay)) {
                 SwitchRow(stringResource(R.string.settings_overlay_enable), null, state.overlayEnabled, viewModel::setOverlayEnabled)
                 if (state.overlayEnabled) OverlayPermissionRow()
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.Touch).padding(horizontal = Dimens.Gutter),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
+                ) {
+                    Text(
+                        stringResource(R.string.settings_bubble_size),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DbChip(stringResource(R.string.bubble_small), state.bubbleSize == BubbleSize.SMALL) { viewModel.setBubbleSize(BubbleSize.SMALL) }
+                    DbChip(stringResource(R.string.bubble_large), state.bubbleSize == BubbleSize.LARGE) { viewModel.setBubbleSize(BubbleSize.LARGE) }
+                }
                 Column(Modifier.padding(horizontal = Dimens.Gutter)) {
                     Text(
                         stringResource(R.string.settings_overlay_collapse, state.overlayCollapseSec),

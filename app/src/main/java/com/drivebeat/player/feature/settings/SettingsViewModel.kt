@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drivebeat.player.data.repository.Settings
 import com.drivebeat.player.data.repository.SettingsRepository
+import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.PlaybackMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,4 +19,5 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
     fun setAutoplayOnBoot(on: Boolean) { viewModelScope.launch { repository.setAutoplayOnBoot(on) } }
     fun setOverlayEnabled(on: Boolean) { viewModelScope.launch { repository.setOverlayEnabled(on) } }
     fun setOverlayCollapseSec(sec: Int) { viewModelScope.launch { repository.setOverlayCollapseSec(sec) } }
+    fun setBubbleSize(size: BubbleSize) { viewModelScope.launch { repository.setBubbleSize(size) } }
 }

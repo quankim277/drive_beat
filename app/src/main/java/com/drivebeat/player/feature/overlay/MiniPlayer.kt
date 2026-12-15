@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.drivebeat.player.R
+import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.feature.player.NowPlayingUi
@@ -40,7 +41,7 @@ import com.drivebeat.player.ui.icons.sourceIcon
 import com.drivebeat.player.ui.theme.Dimens
 
 object MiniPlayerSize {
-    val Bubble = 72.dp
+    fun bubble(size: BubbleSize) = if (size == BubbleSize.SMALL) 56.dp else 72.dp
     val BarWidth = 480.dp
     val BarHeight = 72.dp
 }
@@ -59,11 +60,11 @@ fun MiniBubble(state: NowPlayingUi?, onExpand: () -> Unit) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (state == null) {
-                Icon(DbIcons.MiniBubble, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(44.dp))
+                Icon(DbIcons.MiniBubble, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.fillMaxSize(0.6f))
             } else {
                 Artwork(
                     state.artworkSeed, Modifier.padding(5.dp).fillMaxSize(),
-                    corner = MiniPlayerSize.Bubble / 2, uri = state.artworkUri,
+                    corner = MiniPlayerSize.BarHeight / 2, uri = state.artworkUri,
                 )
             }
         }

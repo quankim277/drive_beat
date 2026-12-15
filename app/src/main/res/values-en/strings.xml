@@ -112,4 +112,7 @@
     <string name="overlay_turn_off">Turn off</string>
     <string name="overlay_permission_hint">Needs permission to display over other apps: tap Grant, find DriveBeat in the list and turn it on.</string>
     <string name="overlay_permission_missing_screen">This device has no overlay permission screen</string>
+    <string name="settings_bubble_size">Floating button size</string>
+    <string name="bubble_small">Small</string>
+    <string name="bubble_large">Large</string>
 </resources>

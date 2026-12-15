@@ -116,4 +116,7 @@
     <string name="overlay_turn_off">Tắt nút nổi</string>
     <string name="overlay_permission_hint">Cần quyền hiển thị trên ứng dụng khác: bấm Cấp quyền, tìm DriveBeat trong danh sách rồi bật.</string>
     <string name="overlay_permission_missing_screen">Thiết bị này không có màn hình cấp quyền hiển thị nổi</string>
+    <string name="settings_bubble_size">Kích thước nút nổi</string>
+    <string name="bubble_small">Nhỏ</string>
+    <string name="bubble_large">Lớn</string>
 </resources>

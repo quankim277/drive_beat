@@ -10,6 +10,13 @@ data class OverlayArea(val left: Int, val top: Int, val right: Int, val bottom: 
         y = wanted.y.coerceIn(top, maxOf(top, bottom - height)),
     )
 
+    /** Where a bubble at [position] goes when its size changes: same centre, but still docked if it was on the right edge. */
+    fun resized(position: OverlayPosition, oldSize: Int, newSize: Int): OverlayPosition {
+        val shift = (oldSize - newSize) / 2
+        val docked = position.x + oldSize >= right
+        return fit(OverlayPosition(if (docked) right - newSize else position.x + shift, position.y + shift), newSize, newSize)
+    }
+
     /** Right edge, above the middle: clear of the launcher's rail (left) and map buttons (bottom right). */
     fun defaultPosition(size: Int) = fit(OverlayPosition(right, top + (bottom - top) / 3), size, size)
 }

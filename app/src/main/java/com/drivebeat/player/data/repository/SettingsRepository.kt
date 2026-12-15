@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.PlaybackMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -15,6 +16,7 @@ data class Settings(
     val autoplayOnBoot: Boolean = false,
     val overlayEnabled: Boolean = true,
     val overlayCollapseSec: Int = 7,
+    val bubbleSize: BubbleSize = BubbleSize.LARGE,
 )
 
 private val Context.settingsStore by preferencesDataStore("settings")
@@ -29,6 +31,7 @@ class SettingsRepository(context: Context) {
             autoplayOnBoot = p[AUTOPLAY] ?: defaults.autoplayOnBoot,
             overlayEnabled = p[OVERLAY] ?: defaults.overlayEnabled,
             overlayCollapseSec = p[COLLAPSE] ?: defaults.overlayCollapseSec,
+            bubbleSize = BubbleSize.entries.find { it.name == p[BUBBLE_SIZE] } ?: defaults.bubbleSize,
         )
     }
 
@@ -50,11 +53,13 @@ class SettingsRepository(context: Context) {
     suspend fun setAutoplayOnBoot(on: Boolean) { store.edit { it[AUTOPLAY] = on } }
     suspend fun setOverlayEnabled(on: Boolean) { store.edit { it[OVERLAY] = on } }
     suspend fun setOverlayCollapseSec(sec: Int) { store.edit { it[COLLAPSE] = sec } }
+    suspend fun setBubbleSize(size: BubbleSize) { store.edit { it[BUBBLE_SIZE] = size.name } }
 
     private companion object {
         val MODE = stringPreferencesKey("mode")
         val AUTOPLAY = booleanPreferencesKey("autoplay_on_boot")
         val OVERLAY = booleanPreferencesKey("overlay_enabled")
+        val BUBBLE_SIZE = stringPreferencesKey("bubble_size")
         val OVERLAY_X = intPreferencesKey("overlay_x")
         val OVERLAY_Y = intPreferencesKey("overlay_y")
         val COLLAPSE = intPreferencesKey("overlay_collapse_sec")
