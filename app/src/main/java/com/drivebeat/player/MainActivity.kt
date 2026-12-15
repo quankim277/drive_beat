@@ -7,12 +7,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.remember
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drivebeat.player.core.locale.AppLocale
+import com.drivebeat.player.feature.library.LibraryViewModel
+import com.drivebeat.player.feature.player.PlayerViewModel
+import com.drivebeat.player.feature.settings.SettingsViewModel
 import com.drivebeat.player.ui.AppShell
-import com.drivebeat.player.ui.AppState
+import com.drivebeat.player.ui.components.LocalArtworkLoader
 import com.drivebeat.player.ui.theme.DriveBeatTheme
 
 class MainActivity : ComponentActivity() {
@@ -29,17 +31,19 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         val language = AppLocale.current(this)
+        val container = (application as DriveBeatApp).container
         setContent {
             DriveBeatTheme {
-                val state = remember { AppState() }
-                AppShell(state, language) { tag -> AppLocale.set(this, tag) }
+                CompositionLocalProvider(LocalArtworkLoader provides container.artwork) {
+                    AppShell(
+                        player = viewModel { PlayerViewModel(container.localPlayback, container.library, container.connectivity) },
+                        library = viewModel { LibraryViewModel(container.library, container.audioPermission) },
+                        settings = viewModel { SettingsViewModel(container.settings) },
+                        language = language,
+                        onLanguage = { tag -> AppLocale.set(this, tag) },
+                    )
+                }
             }
         }
     }
-}
-
-@Preview(widthDp = 719, heightDp = 407, showBackground = true)
-@Composable
-private fun ShellPreview() {
-    DriveBeatTheme { AppShell(AppState(), AppLocale.VI) {} }
 }

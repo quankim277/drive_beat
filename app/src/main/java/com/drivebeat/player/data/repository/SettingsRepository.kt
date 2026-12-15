@@ -1,0 +1,46 @@
+package com.drivebeat.player.data.repository
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.drivebeat.player.domain.model.PlaybackMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+data class Settings(
+    val mode: PlaybackMode = PlaybackMode.SMART,
+    val autoplayOnBoot: Boolean = false,
+    val overlayEnabled: Boolean = true,
+    val overlayCollapseSec: Int = 7,
+)
+
+private val Context.settingsStore by preferencesDataStore("settings")
+
+class SettingsRepository(context: Context) {
+    private val store = context.settingsStore
+
+    val settings: Flow<Settings> = store.data.map { p ->
+        val defaults = Settings()
+        Settings(
+            mode = PlaybackMode.entries.find { it.name == p[MODE] } ?: defaults.mode,
+            autoplayOnBoot = p[AUTOPLAY] ?: defaults.autoplayOnBoot,
+            overlayEnabled = p[OVERLAY] ?: defaults.overlayEnabled,
+            overlayCollapseSec = p[COLLAPSE] ?: defaults.overlayCollapseSec,
+        )
+    }
+
+    suspend fun setMode(mode: PlaybackMode) { store.edit { it[MODE] = mode.name } }
+    suspend fun setAutoplayOnBoot(on: Boolean) { store.edit { it[AUTOPLAY] = on } }
+    suspend fun setOverlayEnabled(on: Boolean) { store.edit { it[OVERLAY] = on } }
+    suspend fun setOverlayCollapseSec(sec: Int) { store.edit { it[COLLAPSE] = sec } }
+
+    private companion object {
+        val MODE = stringPreferencesKey("mode")
+        val AUTOPLAY = booleanPreferencesKey("autoplay_on_boot")
+        val OVERLAY = booleanPreferencesKey("overlay_enabled")
+        val COLLAPSE = intPreferencesKey("overlay_collapse_sec")
+    }
+}

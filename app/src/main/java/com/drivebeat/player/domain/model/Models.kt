@@ -1,13 +1,14 @@
 package com.drivebeat.player.domain.model
 
-/** Initial domain models (DriveBeat.md §6). Persistence comes in Phase 2. */
+/** Domain models (DriveBeat.md §6). Saved tracks and downloads get persistence in phases 5 and 7. */
 
 enum class SourceType { LOCAL, ONLINE, EXTERNAL }
 
 data class Track(
     val id: Long,
     val title: String,
-    val artist: String,
+    /** Null when the file has no readable artist tag. */
+    val artist: String?,
     val album: String?,
     val durationMs: Long,
     val artworkUri: String? = null,
@@ -15,6 +16,7 @@ data class Track(
     val sourceType: SourceType = SourceType.LOCAL,
     val sourceMediaId: String? = null,
     val sourceUrl: String? = null,
+    val isFavorite: Boolean = false,
 ) {
     val isOfflineReady: Boolean get() = localUri != null
 }
@@ -48,8 +50,5 @@ enum class PlaybackMode { SMART, OFFLINE_ONLY, EXTERNAL_CONTROL }
 
 /** Distinguishes "no network" from "network without validated Internet". */
 enum class Connectivity { ONLINE, NO_INTERNET, OFFLINE }
-
-/** Origin of the current track: own library or a known external session. Reported, not chosen by the driver. */
-enum class PlayerSource { LOCAL, YOUTUBE, ZING }
 
 enum class RepeatMode { OFF, ALL, ONE }

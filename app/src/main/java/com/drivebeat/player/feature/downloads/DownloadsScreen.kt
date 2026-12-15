@@ -27,6 +27,7 @@ import com.drivebeat.player.R
 import com.drivebeat.player.domain.model.Download
 import com.drivebeat.player.domain.model.DownloadStatus
 import com.drivebeat.player.ui.components.DbIconButton
+import com.drivebeat.player.ui.components.EmptyState
 import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
 import com.drivebeat.player.ui.theme.DbColors
@@ -34,6 +35,7 @@ import com.drivebeat.player.ui.theme.Dimens
 
 @Composable
 fun DownloadsScreen(downloads: List<Download>, modifier: Modifier = Modifier) {
+    if (downloads.isEmpty()) return EmptyState(stringResource(R.string.downloads_empty), modifier)
     val context = LocalContext.current
     val free = remember {
         Formatter.formatShortFileSize(context, StatFs(context.filesDir.path).availableBytes)

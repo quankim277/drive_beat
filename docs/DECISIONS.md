@@ -41,6 +41,20 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
   thuộc nguồn nào qua nhãn trên ảnh bìa. Badge mạng nằm cùng hàng với nhãn trạng thái bài.
 - **Mini player nổi (Phase 4)**: bubble 72dp theo Stitch; bản mở rộng gom về một hàng, nút ≥ 48dp (bản Stitch cao ~137dp, che bản đồ).
 
+## 2026-12-15 — Phase 2: phát nhạc trên máy
+- **Dependency (user đã duyệt)**: Media3 1.11.1 (exoplayer, session), Room 2.8.5 + KSP 2.3.15, DataStore 1.3.0, lifecycle-viewmodel-compose.
+- **PlaybackService** giữ ExoPlayer; controller chỉ gửi id bài, service tự tra uri trong thư viện (app khác không ép mở uri lạ được).
+- **PlaybackCoordinator chưa tạo**: hiện chỉ có một nguồn (`LocalPlaybackController`). Thêm ở Phase 5/6 khi có nguồn thứ hai.
+- **Thư viện**: MediaStore quét tự động mỗi lần mở app; "Nhập nhạc" chọn thư mục qua SAF, bỏ file trùng tên + dung lượng với MediaStore.
+  File biến mất (rút USB) chỉ bị ẩn, giữ yêu thích và playlist.
+- **Thẻ tiếng Việt**: bộ đọc thẻ của Android đoán sai bảng mã ("Bùa Yêu" → "Bůa Yęu") dù file đúng chuẩn.
+  `Id3TagReader` đọc lại bằng Id3Decoder của Media3, chỉ với bài đáng ngờ.
+- **Tìm kiếm không dấu**: "hoa le" ra "Ngắm Hoa Lệ Rơi".
+- **Ảnh bìa** lấy từ file bằng `ArtworkLoader` (LruCache), chưa cần Coil.
+- **ConnectivityMonitor** làm sớm (từ Phase 6) để badge mạng hiển thị trạng thái thật.
+- Đã bỏ dữ liệu mẫu và mục "Mô phỏng"; Đã lưu / Tải về hiện trạng thái trống đến Phase 5 / 7.
+- Chưa khôi phục hàng chờ sau khi app bị tắt (Phase 3). Các công tắc chế độ phát, tự phát, nút nổi mới chỉ được lưu, chưa có tác dụng.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.

@@ -24,6 +24,7 @@ import com.drivebeat.player.R
 import com.drivebeat.player.domain.model.ResolutionStatus
 import com.drivebeat.player.domain.model.SavedTrack
 import com.drivebeat.player.ui.components.Artwork
+import com.drivebeat.player.ui.components.EmptyState
 import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
 import com.drivebeat.player.ui.theme.Dimens
@@ -32,6 +33,7 @@ import java.util.Date
 
 @Composable
 fun SavedScreen(saved: List<SavedTrack>, modifier: Modifier = Modifier) {
+    if (saved.isEmpty()) return EmptyState(stringResource(R.string.saved_empty), modifier)
     val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
     LazyColumn(modifier.fillMaxSize().padding(horizontal = Dimens.Gutter)) {
         item {

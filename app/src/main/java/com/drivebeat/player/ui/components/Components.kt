@@ -1,10 +1,12 @@
 package com.drivebeat.player.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,20 +27,26 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.drivebeat.player.R
+import com.drivebeat.player.data.source.ArtworkLoader
 import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.ui.icons.DbIcons
 import com.drivebeat.player.ui.theme.ArtworkGradients
@@ -46,27 +54,50 @@ import com.drivebeat.player.ui.theme.DbColors
 import com.drivebeat.player.ui.theme.Dimens
 import kotlin.math.absoluteValue
 
-/** Offline-safe artwork: a muted gradient picked from [seed] with a music-note glyph. */
+/** Null in previews, where only the placeholder is drawn. */
+val LocalArtworkLoader = staticCompositionLocalOf<ArtworkLoader?> { null }
+
+/** Cover embedded in the file at [uri]; otherwise a muted gradient picked from [seed] with a glyph. */
 @Composable
-fun Artwork(seed: Int, modifier: Modifier = Modifier, corner: Dp = Dimens.Corner, icon: ImageVector = DbIcons.MusicNote) {
+fun Artwork(
+    seed: Int,
+    modifier: Modifier = Modifier,
+    corner: Dp = Dimens.Corner,
+    icon: ImageVector = DbIcons.MusicNote,
+    uri: String? = null,
+) {
+    val loader = LocalArtworkLoader.current
     val (top, bottom) = ArtworkGradients[seed.absoluteValue % ArtworkGradients.size]
-    BoxWithGlyph(
-        modifier = modifier
-            .clip(RoundedCornerShape(corner))
-            .background(Brush.linearGradient(listOf(top, bottom))),
-        icon = icon,
-    )
+    BoxWithConstraints(
+        modifier.clip(RoundedCornerShape(corner)).background(Brush.linearGradient(listOf(top, bottom))),
+        contentAlignment = Alignment.Center,
+    ) {
+        val sizePx = constraints.maxWidth
+        val image by produceState(uri?.let { loader?.cached(it, sizePx) }, uri, sizePx, loader) {
+            value = if (uri == null) null else loader?.load(uri, sizePx)
+        }
+        when (val cover = image) {
+            null -> Icon(icon, contentDescription = null, tint = Color.White.copy(alpha = 0.28f), modifier = Modifier.fillMaxSize(0.38f))
+            else -> Image(cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+    }
 }
 
+/** Centered message with an optional action below it. */
 @Composable
-private fun BoxWithGlyph(modifier: Modifier, icon: ImageVector) {
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.White.copy(alpha = 0.28f),
-            modifier = Modifier.fillMaxSize(0.38f),
+fun EmptyState(message: String, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
+    Column(
+        modifier.fillMaxSize().padding(Dimens.GapLarge),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.Gap, Alignment.CenterVertically),
+    ) {
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
+        action()
     }
 }
 

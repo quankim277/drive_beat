@@ -43,6 +43,7 @@ import com.drivebeat.player.ui.components.ConnectivityBadge
 import com.drivebeat.player.ui.components.DbIconButton
 import com.drivebeat.player.ui.components.DbPillButton
 import com.drivebeat.player.ui.components.DbSlider
+import com.drivebeat.player.ui.components.EmptyState
 import com.drivebeat.player.ui.components.PlayPauseButton
 import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
@@ -52,7 +53,7 @@ import com.drivebeat.player.ui.theme.TimeTextStyle
 /** Everything the player UI needs; capabilities come from the active source (external sessions vary). */
 data class NowPlayingUi(
     val title: String,
-    val artist: String,
+    val artist: String?,
     val sourceType: SourceType,
     val sourceApp: String?,
     val isPlaying: Boolean,
@@ -66,6 +67,8 @@ data class NowPlayingUi(
     val repeat: RepeatMode = RepeatMode.OFF,
     val isFavorite: Boolean,
     val artworkSeed: Int,
+    /** Local file holding the embedded cover, if any. */
+    val artworkUri: String? = null,
     /** A playable file exists on the device (always false for external sessions). */
     val isOfflineReady: Boolean = false,
 )
@@ -121,7 +124,7 @@ fun PlayerScreen(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    state.artist,
+                    state.artist ?: stringResource(R.string.unknown_artist),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -131,6 +134,22 @@ fun PlayerScreen(
             SecondaryControls(state, connectivity, actions)
             Progress(state, actions.onSeek)
             MainControls(state, actions)
+        }
+    }
+}
+
+/** Shown before anything is queued: one big Play that starts the library. */
+@Composable
+fun NothingPlaying(connectivity: Connectivity, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = Dimens.Gutter)) {
+        ConnectivityBadge(connectivity, Modifier.align(Alignment.TopEnd))
+        EmptyState(stringResource(R.string.player_nothing)) {
+            PlayPauseButton(isPlaying = false, onClick = onPlay)
+            Text(
+                stringResource(R.string.player_nothing_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -152,6 +171,7 @@ private fun ArtworkWithSource(state: NowPlayingUi, modifier: Modifier) {
             seed = state.artworkSeed,
             modifier = Modifier.fillMaxSize().border(1.dp, colors.outlineVariant, shape),
             corner = Dimens.CornerLarge,
+            uri = state.artworkUri,
         )
         Row(
             modifier = Modifier
@@ -304,11 +324,12 @@ fun MiniPlayerBar(
                 Artwork(
                     state.artworkSeed, Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall,
                     icon = if (state.sourceType == SourceType.EXTERNAL) DbIcons.Smartphone else DbIcons.MusicNote,
+                    uri = state.artworkUri,
                 )
                 Column(Modifier.weight(1f)) {
                     Text(state.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        state.artist, style = MaterialTheme.typography.bodySmall,
+                        state.artist ?: stringResource(R.string.unknown_artist), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }

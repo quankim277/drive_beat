@@ -16,25 +16,24 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
-import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.domain.model.PlaybackMode
-import com.drivebeat.player.domain.model.PlayerSource
-import com.drivebeat.player.ui.AppState
-import com.drivebeat.player.ui.components.DbChip
 import com.drivebeat.player.ui.components.DbSlider
 import com.drivebeat.player.ui.components.SectionCard
 import com.drivebeat.player.ui.theme.Dimens
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(viewModel: SettingsViewModel, language: String, onLanguage: (String) -> Unit, modifier: Modifier = Modifier) {
+    val state by viewModel.settings.collectAsStateWithLifecycle()
     LazyColumn(
         modifier.fillMaxSize().padding(horizontal = Dimens.Gutter),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
@@ -42,19 +41,20 @@ fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Un
         item { Spacer8() }
         item {
             SectionCard(stringResource(R.string.settings_playback)) {
-                ModeRow(PlaybackMode.SMART, R.string.mode_smart, R.string.mode_smart_desc, state)
-                ModeRow(PlaybackMode.OFFLINE_ONLY, R.string.mode_offline, R.string.mode_offline_desc, state)
-                ModeRow(PlaybackMode.EXTERNAL_CONTROL, R.string.mode_external, R.string.mode_external_desc, state)
+                ModeRow(PlaybackMode.SMART, R.string.mode_smart, R.string.mode_smart_desc, state.mode, viewModel::setMode)
+                ModeRow(PlaybackMode.OFFLINE_ONLY, R.string.mode_offline, R.string.mode_offline_desc, state.mode, viewModel::setMode)
+                ModeRow(PlaybackMode.EXTERNAL_CONTROL, R.string.mode_external, R.string.mode_external_desc, state.mode, viewModel::setMode)
                 SwitchRow(
                     stringResource(R.string.settings_autoplay),
                     stringResource(R.string.settings_autoplay_desc),
                     state.autoplayOnBoot,
-                ) { state.autoplayOnBoot = it }
+                    viewModel::setAutoplayOnBoot,
+                )
             }
         }
         item {
             SectionCard(stringResource(R.string.settings_overlay)) {
-                SwitchRow(stringResource(R.string.settings_overlay_enable), null, state.overlayEnabled) { state.overlayEnabled = it }
+                SwitchRow(stringResource(R.string.settings_overlay_enable), null, state.overlayEnabled, viewModel::setOverlayEnabled)
                 Column(Modifier.padding(horizontal = Dimens.Gutter)) {
                     Text(
                         stringResource(R.string.settings_overlay_collapse, state.overlayCollapseSec),
@@ -62,7 +62,7 @@ fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Un
                     )
                     DbSlider(
                         value = state.overlayCollapseSec.toFloat(),
-                        onValueChange = { state.overlayCollapseSec = it.roundToInt() },
+                        onValueChange = { viewModel.setOverlayCollapseSec(it.roundToInt()) },
                         valueRange = 5f..10f,
                         steps = 4,
                         enabled = state.overlayEnabled,
@@ -77,20 +77,6 @@ fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Un
                 RadioRow(stringResource(R.string.lang_en), null, language == AppLocale.EN) { onLanguage(AppLocale.EN) }
             }
         }
-        item {
-            SectionCard(stringResource(R.string.settings_simulation)) {
-                ChipRow(stringResource(R.string.sim_source)) {
-                    DbChip(stringResource(R.string.source_chip_local), state.source == PlayerSource.LOCAL) { state.source = PlayerSource.LOCAL }
-                    DbChip(stringResource(R.string.source_youtube), state.source == PlayerSource.YOUTUBE) { state.source = PlayerSource.YOUTUBE }
-                    DbChip(stringResource(R.string.source_zing), state.source == PlayerSource.ZING) { state.source = PlayerSource.ZING }
-                }
-                ChipRow(stringResource(R.string.sim_network)) {
-                    DbChip(stringResource(R.string.status_online), state.connectivity == Connectivity.ONLINE) { state.connectivity = Connectivity.ONLINE }
-                    DbChip(stringResource(R.string.status_no_internet), state.connectivity == Connectivity.NO_INTERNET) { state.connectivity = Connectivity.NO_INTERNET }
-                    DbChip(stringResource(R.string.status_offline), state.connectivity == Connectivity.OFFLINE) { state.connectivity = Connectivity.OFFLINE }
-                }
-            }
-        }
         item { Spacer8() }
     }
 }
@@ -99,8 +85,8 @@ fun SettingsScreen(state: AppState, language: String, onLanguage: (String) -> Un
 private fun Spacer8() = androidx.compose.foundation.layout.Spacer(Modifier.heightIn(min = 4.dp))
 
 @Composable
-private fun ModeRow(mode: PlaybackMode, title: Int, desc: Int, state: AppState) =
-    RadioRow(stringResource(title), stringResource(desc), state.mode == mode) { state.selectMode(mode) }
+private fun ModeRow(mode: PlaybackMode, title: Int, desc: Int, selected: PlaybackMode, onSelect: (PlaybackMode) -> Unit) =
+    RadioRow(stringResource(title), stringResource(desc), selected == mode) { onSelect(mode) }
 
 @Composable
 private fun RadioRow(title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
@@ -148,13 +134,5 @@ private fun TitleSubtitle(title: String, subtitle: String?, modifier: Modifier) 
         if (subtitle != null) {
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-    }
-}
-
-@Composable
-private fun ChipRow(label: String, chips: @Composable () -> Unit) {
-    Column(Modifier.padding(horizontal = Dimens.Gutter, vertical = 4.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall)) { chips() }
     }
 }

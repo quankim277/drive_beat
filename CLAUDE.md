@@ -19,6 +19,8 @@ Trả lời user bằng tiếng Việt.
 - Probe: `adb shell dumpsys media_session`, `adb shell dumpsys activity services com.drivebeat.player`
 - DB Probe (debug-only, `app/src/debug/.../probe/`): `adb shell am start -n com.drivebeat.player/.probe.ProbeActivity`;
   lấy log: `.\tools\probe-log.ps1` (log nằm trong `docs\poc\logs\`, bị gitignore)
+- Test DB trên box: `.\gradlew.bat assembleDebugAndroidTest`, `adb install -r -t <apk>`, rồi `adb shell am instrument -w com.drivebeat.player.test/androidx.test.runner.AndroidJUnitRunner`.
+  Không dùng `connectedAndroidTest` (gỡ app, mất dữ liệu và quyền). Instrument sẽ tắt app: mở lại app trước khi `input tap`.
 - Lưu ý `uiautomator dump` có thể treo khi UI đang chạy animation; khi bấm tọa độ, chờ list cuộn xong.
 
 ## Kiến trúc

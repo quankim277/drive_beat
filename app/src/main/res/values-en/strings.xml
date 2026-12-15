@@ -16,11 +16,9 @@
     <!-- Sources -->
     <string name="source_local">On-device library</string>
     <string name="source_online">Online stream</string>
-    <string name="source_chip_local">Local</string>
     <string name="track_download_available">Download available</string>
     <string name="track_needs_network">Needs a connection</string>
     <string name="track_control_only">Playback control only</string>
-    <string name="sim_source">Now playing source</string>
 
     <!-- Player actions -->
     <string name="action_play">Play</string>
@@ -46,7 +44,6 @@
     <string name="library_tab_songs">Songs</string>
     <string name="library_tab_playlists">Playlists</string>
     <string name="library_tab_favorites">Favorites</string>
-    <string name="library_empty">No results</string>
     <string name="badge_offline_ready">Offline ready</string>
     <plurals name="song_count">
         <item quantity="one">%1$d song</item>
@@ -81,6 +78,31 @@
     <string name="settings_overlay_enable">Show floating button over other apps</string>
     <string name="settings_overlay_collapse">Auto-collapse after %1$d s</string>
     <string name="settings_language">Language</string>
-    <string name="settings_simulation">Simulation (temporary, Phase 1)</string>
-    <string name="sim_network">Network state</string>
+
+    <!-- Library, queue and playlists -->
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="action_back">Back</string>
+    <string name="action_clear">Clear search</string>
+    <string name="action_create">Create</string>
+    <string name="action_grant">Grant access</string>
+    <string name="player_nothing_hint">Tap to play your whole library</string>
+    <string name="player_failed">Could not play: %1$s</string>
+    <string name="queue_shuffled">Shuffle is on</string>
+    <string name="queue_remove">Remove from queue</string>
+    <string name="library_no_results">No results</string>
+    <string name="library_scanning">Scanning for music…</string>
+    <string name="library_need_permission">DriveBeat needs access to audio files to list the music on this device</string>
+    <string name="library_empty">No songs yet. Copy music to the Music folder, or pick a folder to import.</string>
+    <string name="favorites_empty">No favorites yet. Tap the heart on the Now playing screen to add one.</string>
+    <string name="playlists_empty">No playlists yet</string>
+    <string name="playlist_empty">This playlist is empty. Tap + next to a song in the Songs tab to add it.</string>
+    <string name="playlist_new">New playlist</string>
+    <string name="playlist_name_hint">New playlist name</string>
+    <string name="playlist_add">Add to playlist</string>
+    <string name="playlist_play">Play all</string>
+    <string name="playlist_remove_track">Remove from playlist</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_delete_message">Delete “%1$s”? The songs stay in your library.</string>
+    <string name="saved_empty">No tracks saved from other apps yet</string>
+    <string name="downloads_empty">No downloads yet</string>
 </resources>

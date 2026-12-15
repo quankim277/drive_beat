@@ -1,15 +1,20 @@
 package com.drivebeat.player.ui
 
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -25,28 +30,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drivebeat.player.R
-import com.drivebeat.player.data.mock.MockData
-import com.drivebeat.player.domain.model.PlayerSource
 import com.drivebeat.player.feature.downloads.DownloadsScreen
 import com.drivebeat.player.feature.library.LibraryScreen
+import com.drivebeat.player.feature.library.LibraryViewModel
 import com.drivebeat.player.feature.player.MiniPlayerBar
+import com.drivebeat.player.feature.player.NothingPlaying
 import com.drivebeat.player.feature.player.PlayerActions
 import com.drivebeat.player.feature.player.PlayerScreen
+import com.drivebeat.player.feature.player.PlayerViewModel
+import com.drivebeat.player.feature.player.QueueScreen
 import com.drivebeat.player.feature.saved.SavedScreen
 import com.drivebeat.player.feature.settings.SettingsScreen
+import com.drivebeat.player.feature.settings.SettingsViewModel
 import com.drivebeat.player.ui.icons.DbIcons
 import com.drivebeat.player.ui.theme.Dimens
-import kotlinx.coroutines.delay
 
 enum class Destination(val icon: ImageVector, @StringRes val label: Int) {
     PLAYER(DbIcons.PlayCircle, R.string.nav_player),
@@ -57,68 +69,90 @@ enum class Destination(val icon: ImageVector, @StringRes val label: Int) {
 }
 
 /** Landscape shell: 64dp icon rail (left) + content; mini player on non-player tabs. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun AppShell(state: AppState, language: String, onLanguage: (String) -> Unit) {
+fun AppShell(
+    player: PlayerViewModel,
+    library: LibraryViewModel,
+    settings: SettingsViewModel,
+    language: String,
+    onLanguage: (String) -> Unit,
+) {
     var destination by rememberSaveable { mutableStateOf(Destination.PLAYER) }
+    var showQueue by rememberSaveable { mutableStateOf(false) }
+    val nowPlaying by player.nowPlaying.collectAsStateWithLifecycle()
+    val connectivity by player.connectivity.collectAsStateWithLifecycle()
+    val queue by player.queue.collectAsStateWithLifecycle()
+    val playPause = { player.playPause(onLibraryEmpty = { destination = Destination.LIBRARY }) }
 
-    // Mock playback clock (Phase 1 only).
-    LaunchedEffect(state.isPlaying) {
-        while (state.isPlaying) {
-            delay(1000)
-            state.tick()
+    val context = LocalContext.current
+    val failedMessage by rememberUpdatedState(stringResource(R.string.player_failed))
+    LaunchedEffect(player) {
+        player.failedTracks.collect { title ->
+            Toast.makeText(context, failedMessage.format(title), Toast.LENGTH_LONG).show()
         }
     }
+    // New files may have been copied while the app was in the background.
+    LifecycleStartEffect(library) {
+        library.refresh()
+        onStopOrDispose { }
+    }
+    BackHandler(enabled = destination != Destination.PLAYER) { destination = Destination.PLAYER }
+    BackHandler(enabled = destination == Destination.PLAYER && showQueue) { showQueue = false }
 
-    val actions = PlayerActions(
-        onPlayPause = state::togglePlay,
-        onPrevious = { state.skip(-1) },
-        onNext = { state.skip(+1) },
-        onSeek = state::seekTo,
-        onShuffle = { state.shuffle = !state.shuffle },
-        onRepeat = state::cycleRepeat,
-        onFavorite = state::toggleFavorite,
-        onSaveTrack = { destination = Destination.SAVED },
-        onOpenQueue = { destination = Destination.LIBRARY },
-        onOpenApp = {},
-        onDownload = { destination = Destination.DOWNLOADS },
-    )
+    val actions = remember(player) {
+        PlayerActions(
+            onPlayPause = playPause,
+            onPrevious = player::previous,
+            onNext = player::next,
+            onSeek = player::seekTo,
+            onShuffle = player::toggleShuffle,
+            onRepeat = player::cycleRepeat,
+            onFavorite = player::toggleFavorite,
+            onSaveTrack = { destination = Destination.SAVED },
+            onOpenQueue = { showQueue = true },
+            onOpenApp = {},
+            onDownload = { destination = Destination.DOWNLOADS },
+        )
+    }
 
     // Surface provides LocalContentColor = onBackground for every Text below.
     Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
-    Row(Modifier.fillMaxSize().safeDrawingPadding()) {
-        IconRail(destination) { destination = it }
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Box(Modifier.weight(1f)) {
-                when (destination) {
-                    Destination.PLAYER -> PlayerScreen(
-                        state = state.nowPlaying,
-                        connectivity = state.connectivity,
-                        actions = actions,
+        Row(Modifier.fillMaxSize().safeDrawingPadding()) {
+            IconRail(destination) {
+                destination = it
+                showQueue = false
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                val current = nowPlaying
+                Box(Modifier.weight(1f)) {
+                    when (destination) {
+                        Destination.PLAYER -> when {
+                            showQueue -> QueueScreen(queue, player::playQueueItem, player::removeQueueItem, onBack = { showQueue = false })
+                            current == null -> NothingPlaying(connectivity, playPause)
+                            else -> PlayerScreen(current, connectivity, actions)
+                        }
+                        Destination.LIBRARY -> LibraryScreen(library, queue.current?.trackId, player::play)
+                        Destination.SAVED -> SavedScreen(emptyList())
+                        Destination.DOWNLOADS -> DownloadsScreen(emptyList())
+                        Destination.SETTINGS -> SettingsScreen(settings, language, onLanguage)
+                    }
+                }
+                // Hidden while typing: the keyboard already takes half of the screen.
+                if (current != null && !WindowInsets.isImeVisible && (destination != Destination.PLAYER || showQueue)) {
+                    MiniPlayerBar(
+                        state = current,
+                        connectivity = connectivity,
+                        onOpen = {
+                            destination = Destination.PLAYER
+                            showQueue = false
+                        },
+                        onPlayPause = playPause,
+                        onNext = player::next,
                     )
-                    Destination.LIBRARY -> LibraryScreen(
-                        tracks = MockData.tracks,
-                        playlists = MockData.playlists,
-                        favorites = state.favorites.toSet(),
-                        currentTrackId = if (state.source != PlayerSource.LOCAL) null else state.current.id,
-                        onPlay = state::play,
-                        onImport = {},
-                    )
-                    Destination.SAVED -> SavedScreen(MockData.saved)
-                    Destination.DOWNLOADS -> DownloadsScreen(MockData.downloads)
-                    Destination.SETTINGS -> SettingsScreen(state, language, onLanguage)
                 }
             }
-            if (destination != Destination.PLAYER) {
-                MiniPlayerBar(
-                    state = state.nowPlaying,
-                    connectivity = state.connectivity,
-                    onOpen = { destination = Destination.PLAYER },
-                    onPlayPause = state::togglePlay,
-                    onNext = { state.skip(+1) },
-                )
-            }
         }
-    }
     }
 }
 

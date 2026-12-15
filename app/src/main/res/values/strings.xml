@@ -19,13 +19,9 @@
     <!-- Sources -->
     <string name="source_local">Thư viện trên máy</string>
     <string name="source_online">Phát trực tuyến</string>
-    <string name="source_youtube" translatable="false">YouTube</string>
-    <string name="source_zing" translatable="false">Zing MP3</string>
-    <string name="source_chip_local">Nhạc máy</string>
     <string name="track_download_available">Có thể tải về</string>
     <string name="track_needs_network">Cần mạng để phát</string>
     <string name="track_control_only">Chỉ điều khiển phát</string>
-    <string name="sim_source">Nguồn đang phát</string>
 
     <!-- Player actions -->
     <string name="action_play">Phát</string>
@@ -51,7 +47,6 @@
     <string name="library_tab_songs">Bài hát</string>
     <string name="library_tab_playlists">Playlist</string>
     <string name="library_tab_favorites">Yêu thích</string>
-    <string name="library_empty">Không có kết quả</string>
     <string name="badge_offline_ready">Có sẵn offline</string>
     <plurals name="song_count">
         <item quantity="other">%1$d bài</item>
@@ -87,6 +82,31 @@
     <string name="settings_language">Ngôn ngữ</string>
     <string name="lang_vi" translatable="false">Tiếng Việt</string>
     <string name="lang_en" translatable="false">English</string>
-    <string name="settings_simulation">Mô phỏng (tạm thời, Phase 1)</string>
-    <string name="sim_network">Trạng thái mạng</string>
+
+    <!-- Library, queue and playlists -->
+    <string name="unknown_artist">Không rõ nghệ sĩ</string>
+    <string name="action_back">Quay lại</string>
+    <string name="action_clear">Xóa tìm kiếm</string>
+    <string name="action_create">Tạo</string>
+    <string name="action_grant">Cấp quyền</string>
+    <string name="player_nothing_hint">Bấm để phát toàn bộ thư viện</string>
+    <string name="player_failed">Không phát được: %1$s</string>
+    <string name="queue_shuffled">Đang phát ngẫu nhiên</string>
+    <string name="queue_remove">Bỏ khỏi danh sách chờ</string>
+    <string name="library_no_results">Không có kết quả</string>
+    <string name="library_scanning">Đang quét nhạc…</string>
+    <string name="library_need_permission">DriveBeat cần quyền đọc nhạc để hiện các bài có trên máy</string>
+    <string name="library_empty">Chưa có bài hát nào. Chép nhạc vào thư mục Music, hoặc chọn một thư mục để nhập.</string>
+    <string name="favorites_empty">Chưa có bài yêu thích. Bấm trái tim ở màn Đang phát để thêm.</string>
+    <string name="playlists_empty">Chưa có playlist nào</string>
+    <string name="playlist_empty">Playlist trống. Bấm dấu + cạnh bài hát trong tab Bài hát để thêm.</string>
+    <string name="playlist_new">Playlist mới</string>
+    <string name="playlist_name_hint">Tên playlist mới</string>
+    <string name="playlist_add">Thêm vào playlist</string>
+    <string name="playlist_play">Phát tất cả</string>
+    <string name="playlist_remove_track">Bỏ khỏi playlist</string>
+    <string name="playlist_delete">Xóa playlist</string>
+    <string name="playlist_delete_message">Xóa “%1$s”? Các bài hát vẫn còn trong thư viện.</string>
+    <string name="saved_empty">Chưa có bài nào được lưu từ ứng dụng khác</string>
+    <string name="downloads_empty">Chưa có bài nào được tải về</string>
 </resources>
