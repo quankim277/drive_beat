@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 import com.drivebeat.player.domain.model.SourceType
+import com.drivebeat.player.ui.theme.DbColors
 
 /**
  * Small in-house icon set: the "DriveBeat Brand Icon Set" from Stitch, completed with Material icon
@@ -136,6 +137,22 @@ object DbIcons {
                 fill = SolidColor(Color.Black),
             )
             .clearGroup()
+            .build()
+    }
+
+    /** Two-coloured: draw it with Color.Unspecified as tint. */
+    val MiniBubble by lazy(LazyThreadSafetyMode.NONE) {
+        ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+            .addPath(
+                nodes(
+                    "M20.00,12.00A8,8 0 0 1 19.02,15.84M16.99,18.25A8,8 0 0 1 13.38,19.88M10.22,19.80A8,8 0 0 1 6.70,17.99M4.79,15.47A8,8 0 0 1 4.01,11.59" +
+                        "M4.79,8.53A8,8 0 0 1 7.34,5.50M10.22,4.20A8,8 0 0 1 14.18,4.30M16.99,5.75A8,8 0 0 1 19.38,8.90",
+                ),
+                stroke = SolidColor(DbColors.TextPrimary),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+            )
+            .addPath(nodes("M9,12a3,3 0 1 0 6,0a3,3 0 1 0 -6,0"), fill = SolidColor(DbColors.Lime))
             .build()
     }
 

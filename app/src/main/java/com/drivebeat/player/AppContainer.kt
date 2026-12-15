@@ -12,6 +12,7 @@ import com.drivebeat.player.data.source.FolderScanner
 import com.drivebeat.player.data.source.Id3TagReader
 import com.drivebeat.player.data.source.MediaStoreScanner
 import com.drivebeat.player.playback.local.LocalPlaybackController
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Hand-written dependency graph; everything here lives as long as the process. */
 class AppContainer(context: Context) {
@@ -30,4 +31,7 @@ class AppContainer(context: Context) {
         )
     }
     val localPlayback = LocalPlaybackController(context)
+
+    /** True while DriveBeat itself is on screen; the floating bubble is hidden then. */
+    val appVisible = MutableStateFlow(false)
 }

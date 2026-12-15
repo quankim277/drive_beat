@@ -32,6 +32,20 @@ class SettingsRepository(context: Context) {
         )
     }
 
+    /** Last bubble position in px, null until it was moved. */
+    val overlayPosition: Flow<Pair<Int, Int>?> = store.data.map { p ->
+        val x = p[OVERLAY_X]
+        val y = p[OVERLAY_Y]
+        if (x == null || y == null) null else x to y
+    }
+
+    suspend fun setOverlayPosition(x: Int, y: Int) {
+        store.edit {
+            it[OVERLAY_X] = x
+            it[OVERLAY_Y] = y
+        }
+    }
+
     suspend fun setMode(mode: PlaybackMode) { store.edit { it[MODE] = mode.name } }
     suspend fun setAutoplayOnBoot(on: Boolean) { store.edit { it[AUTOPLAY] = on } }
     suspend fun setOverlayEnabled(on: Boolean) { store.edit { it[OVERLAY] = on } }
@@ -41,6 +55,8 @@ class SettingsRepository(context: Context) {
         val MODE = stringPreferencesKey("mode")
         val AUTOPLAY = booleanPreferencesKey("autoplay_on_boot")
         val OVERLAY = booleanPreferencesKey("overlay_enabled")
+        val OVERLAY_X = intPreferencesKey("overlay_x")
+        val OVERLAY_Y = intPreferencesKey("overlay_y")
         val COLLAPSE = intPreferencesKey("overlay_collapse_sec")
     }
 }

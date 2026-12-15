@@ -70,7 +70,7 @@ class PlayerViewModel(
     }
 }
 
-private fun LocalPlaybackState.toUi(track: Track?, positionMs: Long): NowPlayingUi {
+internal fun LocalPlaybackState.toUi(track: Track?, positionMs: Long): NowPlayingUi {
     val item = checkNotNull(current)
     return NowPlayingUi(
         title = track?.title ?: item.title,

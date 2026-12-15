@@ -53,7 +53,7 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - **Ảnh bìa** lấy từ file bằng `ArtworkLoader` (LruCache), chưa cần Coil.
 - **ConnectivityMonitor** làm sớm (từ Phase 6) để badge mạng hiển thị trạng thái thật.
 - Đã bỏ dữ liệu mẫu và mục "Mô phỏng"; Đã lưu / Tải về hiện trạng thái trống đến Phase 5 / 7.
-- Các công tắc chế độ phát và nút nổi mới chỉ được lưu, chưa có tác dụng (Phase 4 / 6).
+- Công tắc chế độ phát mới chỉ được lưu, chưa có tác dụng (Phase 6).
 
 ## 2026-12-15 — Phase 3: phát nền và khôi phục
 - **PlaybackSnapshot** (hàng chờ, bài, vị trí, shuffle, lặp lại) lưu bằng DataStore: vị trí ghi mỗi 5 giây khi đang phát và mỗi lần dừng/tua/đổi bài.
@@ -66,6 +66,14 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Dùng cho launcher (adaptive + đơn sắc), logo trên rail, thông báo, nguồn phát và các nút có trong bộ. Bỏ icon webp của template vì minSdk 26 luôn dùng adaptive icon.
 - Nguồn phát trên ảnh bìa chỉ còn icon, không chữ (user chọn); tên nguồn vẫn có trong contentDescription.
 - Icon "Mini Bubble" để dành cho Phase 4.
+
+## 2026-12-15 — Phase 4: nút nổi và mini player
+- `OverlayService` riêng (FGS `specialUse`), một cửa sổ đổi kích thước giữa bubble 72dp và thanh 480×72dp. Tự ẩn khi DriveBeat đang trên màn hình.
+- Kéo được cả bubble lẫn thanh (`DragFrame` chặn cử chỉ khi vượt touch slop); vị trí lưu trong DataStore và luôn được kẹp trong màn hình.
+- Vị trí mặc định: mép phải, phía trên giữa; không che rail của launcher và nút +/- của bản đồ.
+- Bubble chỉ có ảnh bìa và viền (lime = đang phát), không có chấm mạng như Stitch vì trạng thái mạng phải có chữ + icon; mini player có badge đầy đủ.
+- Không có nút Lưu / Tải về trên thanh: nhạc trên máy không cần; thêm nút Lưu ở Phase 5 cho nguồn ngoài.
+- Tắt bằng công tắc trong Cài đặt hoặc nút trong thông báo. Sau khi khởi động box, nút nổi hiện lại sau ~90 giây (BOOT_COMPLETED giao trễ).
 
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.

@@ -109,4 +109,11 @@
     <string name="playlist_delete_message">Xóa “%1$s”? Các bài hát vẫn còn trong thư viện.</string>
     <string name="saved_empty">Chưa có bài nào được lưu từ ứng dụng khác</string>
     <string name="downloads_empty">Chưa có bài nào được tải về</string>
+    <string name="overlay_expand">Mở mini player</string>
+    <string name="overlay_collapse">Thu gọn</string>
+    <string name="overlay_open_app">Mở DriveBeat</string>
+    <string name="overlay_notification">Nút nổi đang bật</string>
+    <string name="overlay_turn_off">Tắt nút nổi</string>
+    <string name="overlay_permission_hint">Cần quyền hiển thị trên ứng dụng khác: bấm Cấp quyền, tìm DriveBeat trong danh sách rồi bật.</string>
+    <string name="overlay_permission_missing_screen">Thiết bị này không có màn hình cấp quyền hiển thị nổi</string>
 </resources>

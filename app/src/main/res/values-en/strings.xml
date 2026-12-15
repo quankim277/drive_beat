@@ -105,4 +105,11 @@
     <string name="playlist_delete_message">Delete “%1$s”? The songs stay in your library.</string>
     <string name="saved_empty">No tracks saved from other apps yet</string>
     <string name="downloads_empty">No downloads yet</string>
+    <string name="overlay_expand">Open mini player</string>
+    <string name="overlay_collapse">Collapse</string>
+    <string name="overlay_open_app">Open DriveBeat</string>
+    <string name="overlay_notification">Floating button is on</string>
+    <string name="overlay_turn_off">Turn off</string>
+    <string name="overlay_permission_hint">Needs permission to display over other apps: tap Grant, find DriveBeat in the list and turn it on.</string>
+    <string name="overlay_permission_missing_screen">This device has no overlay permission screen</string>
 </resources>

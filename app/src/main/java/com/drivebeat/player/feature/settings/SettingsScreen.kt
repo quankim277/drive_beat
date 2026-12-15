@@ -1,5 +1,9 @@
 package com.drivebeat.player.feature.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,17 +21,24 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
 import com.drivebeat.player.domain.model.PlaybackMode
+import com.drivebeat.player.ui.components.DbPillButton
 import com.drivebeat.player.ui.components.DbSlider
 import com.drivebeat.player.ui.components.SectionCard
+import com.drivebeat.player.ui.icons.DbIcons
 import com.drivebeat.player.ui.theme.Dimens
 import kotlin.math.roundToInt
 
@@ -55,6 +66,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, language: String, onLanguage: (
         item {
             SectionCard(stringResource(R.string.settings_overlay)) {
                 SwitchRow(stringResource(R.string.settings_overlay_enable), null, state.overlayEnabled, viewModel::setOverlayEnabled)
+                if (state.overlayEnabled) OverlayPermissionRow()
                 Column(Modifier.padding(horizontal = Dimens.Gutter)) {
                     Text(
                         stringResource(R.string.settings_overlay_collapse, state.overlayCollapseSec),
@@ -78,6 +90,37 @@ fun SettingsScreen(viewModel: SettingsViewModel, language: String, onLanguage: (
             }
         }
         item { Spacer8() }
+    }
+}
+
+/** Only visible while the system permission is missing; checked again on every return to the app. */
+@Composable
+private fun OverlayPermissionRow() {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    LifecycleResumeEffect(context) {
+        granted = Settings.canDrawOverlays(context)
+        onPauseOrDispose { }
+    }
+    if (granted) return
+    val noScreen = stringResource(R.string.overlay_permission_missing_screen)
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Gutter, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
+    ) {
+        Text(
+            stringResource(R.string.overlay_permission_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        DbPillButton(DbIcons.OpenInNew, stringResource(R.string.action_grant), {
+            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
+            // Some firmware ships without this screen.
+            runCatching { context.startActivity(intent) }
+                .onFailure { Toast.makeText(context, noScreen, Toast.LENGTH_LONG).show() }
+        })
     }
 }
 

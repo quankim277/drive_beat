@@ -8,16 +8,25 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drivebeat.player.core.locale.AppLocale
 import com.drivebeat.player.feature.library.LibraryViewModel
+import com.drivebeat.player.feature.overlay.OverlayService
 import com.drivebeat.player.feature.player.PlayerViewModel
 import com.drivebeat.player.feature.settings.SettingsViewModel
 import com.drivebeat.player.ui.AppShell
 import com.drivebeat.player.ui.components.LocalArtworkLoader
 import com.drivebeat.player.ui.theme.DriveBeatTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val container get() = (application as DriveBeatApp).container
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
@@ -31,7 +40,13 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         val language = AppLocale.current(this)
-        val container = (application as DriveBeatApp).container
+        // Runs again on every return to the app, e.g. from the overlay permission screen.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                container.settings.settings.map { it.overlayEnabled }.distinctUntilChanged()
+                    .collect { if (it) OverlayService.start(this@MainActivity) }
+            }
+        }
         setContent {
             DriveBeatTheme {
                 CompositionLocalProvider(LocalArtworkLoader provides container.artwork) {
@@ -45,5 +60,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        container.appVisible.value = true
+    }
+
+    override fun onStop() {
+        container.appVisible.value = false
+        super.onStop()
     }
 }
