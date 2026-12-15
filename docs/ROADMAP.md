@@ -4,7 +4,7 @@ Trạng thái: ⬜ chưa bắt đầu · 🟡 đang làm · ✅ xong (đã verif
 
 | Phase | Nội dung | Tiêu chí chấp nhận (trên box) | Trạng thái |
 |---|---|---|---|
-| 0a | Nền móng: Git, Java 17, landscape, bỏ template, CLAUDE.md, tools/*.ps1 | build + install + launch OK; commit đầu tiên | 🟡 |
+| 0a | Nền móng: Git, Java 17, landscape, bỏ template, CLAUDE.md, tools/*.ps1 | build + install + launch OK; commit đầu tiên | ✅ |
 | 0b | PoC "Probe": overlay, external sessions, audio focus, boot receiver, connectivity | Báo cáo PoC có số liệu thật | ⬜ |
 | 1 | UI shell: theme, NavigationRail, Full Player 40/60, các tab với mock data | Không clip tại 800×480 | ⬜ |
 | 2 | Local playback: import MediaStore + SAF, Room, ExoPlayer, queue/seek/shuffle/repeat, playlist, favorite, search | Phát MP3/AAC/FLAC khi tắt Wi-Fi | ⬜ |
