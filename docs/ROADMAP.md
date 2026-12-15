@@ -1,0 +1,42 @@
+# DriveBeat — Roadmap
+
+Trạng thái: ⬜ chưa bắt đầu · 🟡 đang làm · ✅ xong (đã verify trên box) · ⛔ bị chặn
+
+| Phase | Nội dung | Tiêu chí chấp nhận (trên box) | Trạng thái |
+|---|---|---|---|
+| 0a | Nền móng: Git, Java 17, landscape, bỏ template, CLAUDE.md, tools/*.ps1 | build + install + launch OK; commit đầu tiên | 🟡 |
+| 0b | PoC "Probe": overlay, external sessions, audio focus, boot receiver, connectivity | Báo cáo PoC có số liệu thật | ⬜ |
+| 1 | UI shell: theme, NavigationRail, Full Player 40/60, các tab với mock data | Không clip tại 800×480 | ⬜ |
+| 2 | Local playback: import MediaStore + SAF, Room, ExoPlayer, queue/seek/shuffle/repeat, playlist, favorite, search | Phát MP3/AAC/FLAC khi tắt Wi-Fi | ⬜ |
+| 3 | Background: PlaybackService FGS, notification, audio focus, snapshot định kỳ, restore sau reboot | Sống sót 30 phút ở nền; restore đúng vị trí | ⬜ |
+| 4 | Overlay: bubble kéo thả, mini player, auto-collapse, bật/tắt, xử lý thiếu quyền | Không che bản đồ; từ chối quyền không crash | ⬜ |
+| 5 | External: Notification Access, điều khiển YouTube ReVanced & Zing, Save Track | Nút chỉ bật khi session hỗ trợ | ⬜ |
+| 6 | Smart mode, ConnectivityMonitor, offline fallback | Unit test bảng Smart playback + test rút mạng thật | ⬜ |
+| 7 | Online streaming/download từ nguồn được phép | File chỉ offline-ready khi decode được | ⛔ (chưa chốt nguồn) |
+| 8 | Hardening: reboot/autostart, CarPlay transition, perf, test trong xe | Checklist trong xe hoàn tất | ⬜ |
+
+MVP = Phase 0–4 + routing offline cơ bản.
+
+## PoC cần làm (Phase 0b)
+| PoC | Câu hỏi | Phase |
+|---|---|---|
+| P1 Overlay + service | Hiển thị trên carlauncher/Waze? Service sống bao lâu? Compose overlay mượt @30fps? | 4 |
+| P2 External sessions | Metadata/artwork/actions thực tế của YouTube ReVanced, YT Music ReVanced, Zing, Spotify | 5 |
+| P3 Audio output & focus | Đường ra loa xe; ducking với Waze/Vietmap | 3, 6 |
+| P4 Media buttons | Phím vô lăng có tới session DriveBeat? | 3 |
+| P5 Boot & power-cut | BOOT_COMPLETED; dữ liệu còn khi cắt điện | 3, 8 |
+| P6 Storage import | MediaStore index USB/SD? SAF URI sống qua reboot? | 2 |
+| P7 Connectivity | VALIDATED với hotspot điện thoại | 6 |
+| P8 Compose perf | Cold start, jank Library 1.000+ bài | 1–2 |
+
+## Câu hỏi mở (cần user chốt)
+1. Nguồn online hợp lệ cho Phase 7.
+2. Nút Play khi có cả external session tạm dừng và queue local: ưu tiên nguồn nào?
+3. Ngôn ngữ UI (đề xuất vi + en).
+4. Accent color (lime/cyan), package ID cuối, icon.
+5. Autoplay / tự mở app sau boot.
+6. Quota download; chiến lược match Saved Track ↔ file local.
+7. Keystore release & phân phối sideload.
+8. Log/crash offline (đề xuất file log xoay vòng nội bộ).
+9. Chỉ dark theme ở MVP?
+10. Vị trí nhạc import mặc định (bộ nhớ trong / USB / thẻ nhớ).
