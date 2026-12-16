@@ -89,6 +89,10 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Bản debug: quyền xét theo package nên listener của DB Probe cũng đủ để app thấy session; tắt nó khi thử luồng cấp quyền.
 - CarLauncher có lỗi riêng: có thể crash khi một media session biến mất đột ngột (gặp 1 lần khi `kill -9` DriveBeat); nó tự khởi động lại.
 
+## 2026-12-16 — Mini player đóng khi chạm ra ngoài
+- Bỏ nút đóng (user chọn): chạm bất kỳ đâu ngoài thanh là thu về nút nổi, như bong bóng chat. Dùng `FLAG_WATCH_OUTSIDE_TOUCH` nên cú chạm vẫn tới app bên dưới. Vẫn tự thu gọn theo số giây trong Cài đặt.
+- Thanh hẹp lại còn 448dp (nhạc trên máy) / 500dp (app ngoài); tên bài rộng hơn trước.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.

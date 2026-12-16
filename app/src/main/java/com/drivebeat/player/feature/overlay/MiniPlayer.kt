@@ -43,7 +43,7 @@ import com.drivebeat.player.ui.theme.Dimens
 object MiniPlayerSize {
     fun bubble(size: BubbleSize) = if (size == BubbleSize.SMALL) 56.dp else 72.dp
     /** Wider for other apps: their bar has one more button (Save). */
-    fun barWidth(external: Boolean) = if (external) 532.dp else 480.dp
+    fun barWidth(external: Boolean) = if (external) 500.dp else 448.dp
     val BarHeight = 72.dp
 }
 
@@ -72,7 +72,7 @@ fun MiniBubble(state: NowPlayingUi?, onExpand: () -> Unit) {
     }
 }
 
-/** Expanded state: a single row, so it covers as little of the map as possible. */
+/** Expanded state: a single row, so it covers as little of the map as possible. Touching anything else closes it. */
 @Composable
 fun MiniBar(
     state: NowPlayingUi?,
@@ -82,7 +82,6 @@ fun MiniBar(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
     onSave: () -> Unit,
-    onCollapse: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -93,7 +92,7 @@ fun MiniBar(
         border = BorderStroke(1.dp, colors.outline),
     ) {
         Row(
-            Modifier.padding(end = 4.dp),
+            Modifier.padding(end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -130,7 +129,6 @@ fun MiniBar(
                     onSave, active = state.isSaved, size = Dimens.TouchMin, iconSize = 24.dp,
                 )
             }
-            DbIconButton(DbIcons.Close, stringResource(R.string.overlay_collapse), onCollapse, size = Dimens.TouchMin, iconSize = 22.dp)
         }
     }
 }

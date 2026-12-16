@@ -16,6 +16,7 @@ import kotlin.math.abs
 internal class DragFrame(
     context: Context,
     private val onTouch: () -> Unit,
+    private val onTouchOutside: () -> Unit,
     private val onDragStart: () -> Unit,
     private val onDrag: (dx: Int, dy: Int) -> Unit,
     private val onDragEnd: () -> Unit,
@@ -26,6 +27,11 @@ internal class DragFrame(
     private var dragging = false
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // The app below gets this touch too; here it only says that the user moved on.
+        if (ev.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+            onTouchOutside()
+            return true
+        }
         onTouch()
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             downX = ev.rawX

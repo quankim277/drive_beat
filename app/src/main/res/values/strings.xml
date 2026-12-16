@@ -110,7 +110,6 @@
     <string name="saved_empty">Chưa có bài nào được lưu từ ứng dụng khác</string>
     <string name="downloads_empty">Chưa có bài nào được tải về</string>
     <string name="overlay_expand">Mở mini player</string>
-    <string name="overlay_collapse">Thu gọn</string>
     <string name="overlay_open_app">Mở DriveBeat</string>
     <string name="overlay_notification">Nút nổi đang bật</string>
     <string name="overlay_turn_off">Tắt nút nổi</string>

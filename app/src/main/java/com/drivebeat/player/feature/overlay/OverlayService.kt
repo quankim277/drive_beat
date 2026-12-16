@@ -96,7 +96,8 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         0, 0,
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         // Not focusable: the keyboard and everything outside the window keep working for the app below.
-        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.START
@@ -154,6 +155,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         val frame = DragFrame(
             this,
             onTouch = ::restartCollapseTimer,
+            onTouchOutside = { if (expanded) setExpandedState(false) },
             onDragStart = { dragOrigin = OverlayPosition(params.x, params.y) },
             onDrag = { dx, dy ->
                 wanted = area().fit(OverlayPosition(dragOrigin.x + dx, dragOrigin.y + dy), params.width, params.height)
@@ -251,7 +253,6 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                         onPlayPause = ::playPause,
                         onNext = container.coordinator::next,
                         onSave = ::toggleSaved,
-                        onCollapse = { setExpandedState(false) },
                     )
                 } else {
                     MiniBubble(state, onExpand = { setExpandedState(true) })

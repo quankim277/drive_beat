@@ -106,7 +106,6 @@
     <string name="saved_empty">No tracks saved from other apps yet</string>
     <string name="downloads_empty">No downloads yet</string>
     <string name="overlay_expand">Open mini player</string>
-    <string name="overlay_collapse">Collapse</string>
     <string name="overlay_open_app">Open DriveBeat</string>
     <string name="overlay_notification">Floating button is on</string>
     <string name="overlay_turn_off">Turn off</string>
