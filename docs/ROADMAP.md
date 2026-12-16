@@ -11,7 +11,7 @@ Trạng thái: ⬜ chưa bắt đầu · 🟡 đang làm · ✅ xong (đã verif
 | 3 | Background: PlaybackService FGS, notification, audio focus, snapshot định kỳ, restore sau reboot | Sống sót 30 phút ở nền; restore đúng vị trí | ✅ trên box (2026-12-15): phát nền 49 phút liên tục, restore đúng sau kill và reboot; chưa test trong xe |
 | 4 | Overlay: bubble kéo thả, mini player, auto-collapse, bật/tắt, xử lý thiếu quyền | Không che bản đồ; từ chối quyền không crash | ✅ trên box (2026-12-15), thêm chọn cỡ nút nổi; chưa test trong xe |
 | 5 | External: Notification Access, điều khiển YouTube ReVanced & Zing, Save Track | Nút chỉ bật khi session hỗ trợ | ✅ trên box với YouTube ReVanced và Zing MP3 (2026-12-16); chưa test trong xe |
-| 6 | Smart mode, ConnectivityMonitor, offline fallback | Unit test bảng Smart playback + test rút mạng thật | 🟡 đạt trên box khi không có mạng (2026-12-16), chờ user review; chưa test trong xe |
+| 6 | Smart mode, ConnectivityMonitor, offline fallback | Unit test bảng Smart playback + test rút mạng thật | 🟡 đạt trên box, gồm cả tắt/bật Wi-Fi giữa bài (2026-12-16), chờ user review; chưa test trong xe |
 | 7 | Online streaming/download từ nguồn được phép | File chỉ offline-ready khi decode được | ⛔ (chưa chốt nguồn) |
 | 8 | Hardening: reboot/autostart, CarPlay transition, perf, test trong xe | Checklist trong xe hoàn tất | ⬜ |
 
