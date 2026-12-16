@@ -16,6 +16,8 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -23,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -45,6 +48,7 @@ import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.feature.player.NowPlayingUi
 import com.drivebeat.player.feature.player.toUi
 import com.drivebeat.player.ui.components.LocalArtworkLoader
+import com.drivebeat.player.ui.components.ResumeOfferButton
 import com.drivebeat.player.ui.theme.DriveBeatTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +120,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         container.externalSessions.refreshAccess()
         // The bar has another width for other apps.
         scope.launch { nowPlaying.map { it?.sourceType }.distinctUntilChanged().collect { place() } }
+        scope.launch { container.resume.offer.collect { place() } }
         scope.launch {
             // Size and position must be known before the first window is shown.
             bubbleSize = container.settings.settings.first().bubbleSize
@@ -213,7 +218,8 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private fun updateParams() {
         val area = area()
         params.width = (if (expanded) px(MiniPlayerSize.barWidth(nowPlaying.value?.sourceType == SourceType.EXTERNAL)) else bubblePx).coerceAtMost(area.right - area.left)
-        params.height = if (expanded) px(MiniPlayerSize.BarHeight) else bubblePx
+        val barHeight = MiniPlayerSize.BarHeight + if (container.resume.offer.value != null) MiniPlayerSize.OfferHeight else 0.dp
+        params.height = if (expanded) px(barHeight) else bubblePx
         val fitted = area.fit(wanted ?: area.defaultPosition(bubblePx), params.width, params.height)
         params.x = fitted.x
         params.y = fitted.y
@@ -243,9 +249,11 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private fun Overlay() {
         val state by nowPlaying.collectAsStateWithLifecycle()
         val network by connectivity.collectAsStateWithLifecycle()
+        val offer by container.resume.offer.collectAsStateWithLifecycle()
         DriveBeatTheme {
             CompositionLocalProvider(LocalArtworkLoader provides container.artwork) {
-                if (expanded) {
+                if (expanded) Column(verticalArrangement = Arrangement.SpaceBetween) {
+                    offer?.let { ResumeOfferButton(it, onAccept = ::acceptResume) }
                     MiniBar(
                         state = state,
                         connectivity = network,
@@ -257,7 +265,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                         onPlayLocal = container.coordinator::playLocal,
                     )
                 } else {
-                    MiniBubble(state, onExpand = { setExpandedState(true) })
+                    MiniBubble(state, hasOffer = offer != null, onExpand = { setExpandedState(true) })
                 }
             }
         }
@@ -270,6 +278,11 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         scope.launch {
             if (container.library.tracks.first().isEmpty()) openApp() else container.localPlayback.resume()
         }
+    }
+
+    private fun acceptResume() {
+        setExpandedState(false)
+        container.resume.accept()
     }
 
     private fun toggleSaved() {

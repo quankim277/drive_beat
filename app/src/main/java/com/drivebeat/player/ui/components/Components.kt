@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.drivebeat.player.R
@@ -185,7 +186,7 @@ fun DbPillButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier
             horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall),
         ) {
             Icon(icon, contentDescription = null, tint = if (highlighted) colors.primary else colors.secondary, modifier = Modifier.size(22.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

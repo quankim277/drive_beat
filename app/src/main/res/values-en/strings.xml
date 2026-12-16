@@ -126,4 +126,5 @@
     <string name="saved_all_files">Other songs</string>
     <string name="action_play_offline">Play offline music</string>
     <string name="player_external_hint">Start music in YouTube or Zing MP3 and it will show up here</string>
+    <string name="resume_offer">Continue: %1$s</string>
 </resources>

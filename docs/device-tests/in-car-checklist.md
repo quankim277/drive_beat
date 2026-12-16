@@ -14,6 +14,8 @@
 7. [ ] "Tự phát khi khởi động" tắt: xe nổ máy, nhạc không tự phát.
 8. [ ] Bật tự phát: nhạc tự phát. Đoạn đầu có bị mất tiếng vì xe chưa nối xong với box không?
 
+8b. [ ] Nghe YouTube/Zing, tắt máy, nổ máy lại: khi có mạng, nút nổi có chấm xanh và mini player có nút "Nghe tiếp". Từ lúc nổ máy đến lúc có chấm: ___ giây.
+
 ## Chuyển màn hình
 9. [ ] Đang phát nhạc, chuyển sang CarPlay / màn gốc của Mazda rồi quay lại box: nhạc còn phát? Nút nổi còn không?
 10. [ ] Chuyển sang radio của xe rồi quay lại.

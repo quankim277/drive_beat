@@ -1,6 +1,7 @@
 package com.drivebeat.player.feature.overlay
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -45,11 +48,28 @@ object MiniPlayerSize {
     /** Wider for other apps: their bar has one more button (Save). */
     fun barWidth(external: Boolean) = if (external) 500.dp else 448.dp
     val BarHeight = 72.dp
+    /** Extra row above the bar for the resume offer, including its gap. */
+    val OfferHeight = 56.dp
 }
 
 /** Collapsed state: current cover in a ring that is lime while playing. */
 @Composable
-fun MiniBubble(state: NowPlayingUi?, onExpand: () -> Unit) {
+fun MiniBubble(state: NowPlayingUi?, hasOffer: Boolean, onExpand: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box {
+        BubbleCover(state, onExpand)
+        // Beside the round cover, which would clip it.
+        if (hasOffer) {
+            Box(
+                Modifier.align(Alignment.TopEnd).size(16.dp)
+                    .background(colors.secondary, CircleShape).border(2.dp, colors.surface, CircleShape),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BubbleCover(state: NowPlayingUi?, onExpand: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val label = stringResource(R.string.overlay_expand)
     Surface(
@@ -77,6 +97,7 @@ fun MiniBubble(state: NowPlayingUi?, onExpand: () -> Unit) {
 fun MiniBar(
     state: NowPlayingUi?,
     connectivity: Connectivity,
+    modifier: Modifier = Modifier,
     onOpenApp: () -> Unit,
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
@@ -86,7 +107,7 @@ fun MiniBar(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxWidth().height(MiniPlayerSize.BarHeight),
         shape = RoundedCornerShape(Dimens.CornerLarge),
         color = colors.surface,
         contentColor = colors.onSurface,

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -39,6 +40,7 @@ import com.drivebeat.player.core.format.formatDuration
 import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.domain.model.RepeatMode
 import com.drivebeat.player.domain.model.SourceType
+import com.drivebeat.player.playback.external.ResumeOffer
 import com.drivebeat.player.ui.components.Artwork
 import com.drivebeat.player.ui.components.ConnectivityBadge
 import com.drivebeat.player.ui.components.DbIconButton
@@ -46,6 +48,7 @@ import com.drivebeat.player.ui.components.DbPillButton
 import com.drivebeat.player.ui.components.DbSlider
 import com.drivebeat.player.ui.components.EmptyState
 import com.drivebeat.player.ui.components.PlayPauseButton
+import com.drivebeat.player.ui.components.ResumeOfferButton
 import com.drivebeat.player.ui.components.StatusPill
 import com.drivebeat.player.ui.icons.DbIcons
 import com.drivebeat.player.ui.icons.sourceIcon
@@ -94,6 +97,7 @@ class PlayerActions(
     val onOpenQueue: () -> Unit,
     val onOpenApp: () -> Unit,
     val onPlayLocal: () -> Unit,
+    val onResume: () -> Unit,
     val onDownload: () -> Unit,
 )
 
@@ -102,6 +106,7 @@ class PlayerActions(
 fun PlayerScreen(
     state: NowPlayingUi,
     connectivity: Connectivity,
+    offer: ResumeOffer?,
     actions: PlayerActions,
     modifier: Modifier = Modifier,
 ) {
@@ -112,6 +117,7 @@ fun PlayerScreen(
     ) {
         BoxWithConstraints(Modifier.weight(0.4f).fillMaxHeight(), contentAlignment = Alignment.Center) {
             ArtworkWithSource(state, Modifier.size(minOf(maxWidth, maxHeight)))
+            if (offer != null) ResumeOfferButton(offer, actions.onResume, Modifier.align(Alignment.BottomCenter))
         }
         Column(
             modifier = Modifier.weight(0.6f).fillMaxHeight(),
@@ -150,16 +156,23 @@ fun PlayerScreen(
 
 /** Shown before anything is queued: one big Play that starts the library. With [externalOnly] other apps have to start first. */
 @Composable
-fun NothingPlaying(connectivity: Connectivity, externalOnly: Boolean, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+fun NothingPlaying(
+    connectivity: Connectivity,
+    externalOnly: Boolean,
+    offer: ResumeOffer?,
+    actions: PlayerActions,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = Dimens.Gutter)) {
         ConnectivityBadge(connectivity, Modifier.align(Alignment.TopEnd))
         EmptyState(stringResource(R.string.player_nothing)) {
-            if (!externalOnly) PlayPauseButton(isPlaying = false, onClick = onPlay)
+            if (!externalOnly) PlayPauseButton(isPlaying = false, onClick = actions.onPlayPause)
             Text(
                 stringResource(if (externalOnly) R.string.player_external_hint else R.string.player_nothing_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (offer != null) ResumeOfferButton(offer, actions.onResume, Modifier.widthIn(max = 420.dp))
         }
     }
 }

@@ -87,6 +87,7 @@ fun AppShell(
     val connectivity by player.connectivity.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val mode by player.mode.collectAsStateWithLifecycle()
+    val offer by player.resumeOffer.collectAsStateWithLifecycle()
     val playPause = { player.playPause(onLibraryEmpty = { destination = Destination.LIBRARY }) }
 
     val context = LocalContext.current
@@ -117,6 +118,7 @@ fun AppShell(
             onOpenQueue = { showQueue = true },
             onOpenApp = { player.openSourceApp() },
             onPlayLocal = player::playLocal,
+            onResume = player::acceptResume,
             onDownload = { destination = Destination.DOWNLOADS },
         )
     }
@@ -134,8 +136,8 @@ fun AppShell(
                     when (destination) {
                         Destination.PLAYER -> when {
                             showQueue -> QueueScreen(queue, player::playQueueItem, player::removeQueueItem, onBack = { showQueue = false })
-                            current == null -> NothingPlaying(connectivity, mode == PlaybackMode.EXTERNAL_CONTROL, playPause)
-                            else -> PlayerScreen(current, connectivity, actions)
+                            current == null -> NothingPlaying(connectivity, mode == PlaybackMode.EXTERNAL_CONTROL, offer, actions)
+                            else -> PlayerScreen(current, connectivity, offer, actions)
                         }
                         Destination.LIBRARY -> LibraryScreen(library, queue.current?.trackId, player::play)
                         Destination.SAVED -> SavedScreen(saved, player::play)

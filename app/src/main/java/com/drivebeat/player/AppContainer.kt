@@ -4,6 +4,7 @@ import android.content.Context
 import com.drivebeat.player.core.network.ConnectivityMonitor
 import com.drivebeat.player.core.permissions.AudioPermission
 import com.drivebeat.player.data.database.DriveBeatDatabase
+import com.drivebeat.player.data.repository.LastHeardStore
 import com.drivebeat.player.data.repository.LibraryRepository
 import com.drivebeat.player.data.repository.PlaybackSnapshotStore
 import com.drivebeat.player.data.repository.SavedTrackRepository
@@ -14,6 +15,7 @@ import com.drivebeat.player.data.source.Id3TagReader
 import com.drivebeat.player.data.source.MediaStoreScanner
 import com.drivebeat.player.playback.coordinator.PlaybackCoordinator
 import com.drivebeat.player.playback.external.ExternalSessionController
+import com.drivebeat.player.playback.external.ResumeController
 import com.drivebeat.player.playback.local.LocalPlaybackController
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,9 +41,13 @@ class AppContainer(context: Context) {
     val savedTracks by lazy { SavedTrackRepository(database.savedTrackDao()) }
     val localPlayback = LocalPlaybackController(context)
     val externalSessions = ExternalSessionController(context)
-    val coordinator = PlaybackCoordinator(
-        localPlayback, externalSessions, connectivity.state, settings.settings.map { it.mode }, MainScope(),
-    )
+    private val mode = settings.settings.map { it.mode }
+    val coordinator = PlaybackCoordinator(localPlayback, externalSessions, connectivity.state, mode, MainScope())
+    val resume by lazy {
+        ResumeController(
+            context, LastHeardStore(context), externalSessions, localPlayback, library, savedTracks, connectivity.state, mode, MainScope(),
+        )
+    }
 
     /** True while DriveBeat itself is on screen; the floating bubble is hidden then. */
     val appVisible = MutableStateFlow(false)

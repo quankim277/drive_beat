@@ -21,6 +21,8 @@ object StartupRestore {
     /** Call on the main thread. */
     suspend fun run(context: Context) {
         val container = (context.applicationContext as DriveBeatApp).container
+        // Starts remembering what other apps play, even with the bubble turned off.
+        container.resume
         val settings = container.settings.settings.first()
         if (settings.overlayEnabled) OverlayService.start(context)
 

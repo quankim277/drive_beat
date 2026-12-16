@@ -130,4 +130,5 @@
     <string name="saved_all_files">Các bài khác</string>
     <string name="action_play_offline">Phát nhạc offline</string>
     <string name="player_external_hint">Mở YouTube hoặc Zing MP3 rồi phát nhạc, DriveBeat sẽ hiện ở đây</string>
+    <string name="resume_offer">Nghe tiếp: %1$s</string>
 </resources>

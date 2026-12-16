@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class PlayerViewModel(container: AppContainer) : ViewModel() {
+class PlayerViewModel(private val container: AppContainer) : ViewModel() {
     private val coordinator = container.coordinator
     private val playback = container.localPlayback
     private val library = container.library
@@ -31,6 +31,7 @@ class PlayerViewModel(container: AppContainer) : ViewModel() {
 
     val queue: StateFlow<LocalPlaybackState> = playback.state
     val failedTracks = playback.failedTracks
+    val resumeOffer = container.resume.offer
 
     val connectivity: StateFlow<Connectivity> =
         container.connectivity.state.stateIn(viewModelScope, whileVisible, Connectivity.OFFLINE)
@@ -68,6 +69,7 @@ class PlayerViewModel(container: AppContainer) : ViewModel() {
     fun previous() = coordinator.previous()
     fun seekTo(ms: Long) = coordinator.seekTo(ms)
     fun playLocal() = coordinator.playLocal()
+    fun acceptResume() = container.resume.accept()
     fun openSourceApp() = coordinator.openSourceApp()
     fun toggleShuffle() = playback.toggleShuffle()
     fun cycleRepeat() = playback.cycleRepeat()

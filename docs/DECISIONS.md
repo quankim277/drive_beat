@@ -119,7 +119,7 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Chưa đo: thư viện 1.000+ bài (box đang có 11 bài).
 
 ## 2026-12-16 — Đo: phát tiếp bài của app ngoài sau khi khởi động lại box
-Công cụ: `ResumeProbe` (bản debug). Chưa làm tính năng.
+Công cụ: `ResumeProbe` (bản debug).
 
 | | YouTube ReVanced | Zing MP3 |
 |---|---|---|
@@ -133,6 +133,12 @@ Công cụ: `ResumeProbe` (bản debug). Chưa làm tính năng.
 
 → Không có cách phát tiếp chạy ngầm cho cả hai. Khả thi: nhớ bài và vị trí, mở app (YouTube: trang kết quả tìm kiếm), khi session đúng tên bài xuất hiện thì tua tới vị trí đã nhớ.
 Zing bị `force-stop` sẽ tự khởi động lại và có thể tự phát: khi test nên pause, đừng force-stop.
+
+## 2026-12-16 — "Nghe tiếp" sau khi nổ máy
+- DriveBeat nhớ bài cuối của app ngoài (tên, nghệ sĩ, app). Lần chạy sau, khi mạng ổn định 8 giây, hiện chấm trên nút nổi và nút "Nghe tiếp: <bài>" ở mini player và Player. Không cần nhớ vị trí (user chốt: phát lại từ đầu cũng được).
+- Bấm: YouTube mở kết quả tìm kiếm theo tên (chạm thêm một lần để chọn), Zing mở lên và tự phát. Bài đã liên kết file thì phát file ngay, không chờ mạng.
+- Không bao giờ tự mở app. Lời mời ẩn sau 5 phút, hoặc khi có app nhạc khác xuất hiện. Chế độ Chỉ offline không hiện.
+- Không tích hợp Kiki: Kiki bỏ qua câu lệnh bằng chữ (`WEB_SEARCH`), chỉ bật được micro (`VOICE_ASSIST`), mà user đã có nút Kiki trên vô lăng. Bài mở bằng Kiki vẫn được hiển thị và điều khiển như mọi app ngoài.
 
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
