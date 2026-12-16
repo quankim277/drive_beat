@@ -6,12 +6,16 @@ import com.drivebeat.player.data.repository.Settings
 import com.drivebeat.player.data.repository.SettingsRepository
 import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.PlaybackMode
+import com.drivebeat.player.playback.external.ExternalSessionController
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
+class SettingsViewModel(private val repository: SettingsRepository, externalSessions: ExternalSessionController) : ViewModel() {
+    /** Notification Access, needed to see what other apps play. */
+    val hasExternalAccess: StateFlow<Boolean> = externalSessions.hasAccess
+
     val settings: StateFlow<Settings> =
         repository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Settings())
 

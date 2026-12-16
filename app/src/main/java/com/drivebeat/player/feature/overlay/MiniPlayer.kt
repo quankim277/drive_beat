@@ -42,7 +42,8 @@ import com.drivebeat.player.ui.theme.Dimens
 
 object MiniPlayerSize {
     fun bubble(size: BubbleSize) = if (size == BubbleSize.SMALL) 56.dp else 72.dp
-    val BarWidth = 480.dp
+    /** Wider for other apps: their bar has one more button (Save). */
+    fun barWidth(external: Boolean) = if (external) 532.dp else 480.dp
     val BarHeight = 72.dp
 }
 
@@ -64,7 +65,7 @@ fun MiniBubble(state: NowPlayingUi?, onExpand: () -> Unit) {
             } else {
                 Artwork(
                     state.artworkSeed, Modifier.padding(5.dp).fillMaxSize(),
-                    corner = MiniPlayerSize.BarHeight / 2, uri = state.artworkUri,
+                    corner = MiniPlayerSize.BarHeight / 2, uri = state.artworkUri, bitmap = state.artwork,
                 )
             }
         }
@@ -80,6 +81,7 @@ fun MiniBar(
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
+    onSave: () -> Unit,
     onCollapse: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -119,8 +121,15 @@ fun MiniBar(
             }
             ConnectivityBadge(connectivity, Modifier.padding(horizontal = 4.dp), compact = true)
             Control(DbIcons.SkipPrevious, R.string.action_previous, onPrevious, enabled = state?.canPrevious == true)
-            PlayPauseButton(state?.isPlaying == true, onPlayPause, size = 56.dp)
+            PlayPauseButton(state?.isPlaying == true, onPlayPause, size = 56.dp, enabled = state?.canPlayPause != false)
             Control(DbIcons.SkipNext, R.string.action_next, onNext, enabled = state?.canNext == true)
+            if (state?.sourceType == SourceType.EXTERNAL) {
+                DbIconButton(
+                    if (state.isSaved) DbIcons.Bookmark else DbIcons.BookmarkAdd,
+                    stringResource(if (state.isSaved) R.string.action_track_saved else R.string.action_save_track),
+                    onSave, active = state.isSaved, size = Dimens.TouchMin, iconSize = 24.dp,
+                )
+            }
             DbIconButton(DbIcons.Close, stringResource(R.string.overlay_collapse), onCollapse, size = Dimens.TouchMin, iconSize = 22.dp)
         }
     }
@@ -132,7 +141,7 @@ private fun Cover(state: NowPlayingUi) {
     val tint = if (state.sourceType == SourceType.LOCAL) colors.primary else colors.secondary
     val badge = RoundedCornerShape(6.dp)
     Box {
-        Artwork(state.artworkSeed, Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall, uri = state.artworkUri)
+        Artwork(state.artworkSeed, Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall, uri = state.artworkUri, bitmap = state.artwork)
         Surface(Modifier.align(Alignment.BottomStart).size(20.dp).border(1.dp, tint, badge), shape = badge, color = colors.background) {
             Icon(sourceIcon(state.sourceType, state.sourceApp), contentDescription = null, tint = tint, modifier = Modifier.padding(3.dp))
         }

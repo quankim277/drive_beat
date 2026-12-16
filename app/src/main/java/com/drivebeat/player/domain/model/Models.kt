@@ -1,6 +1,6 @@
 package com.drivebeat.player.domain.model
 
-/** Domain models (DriveBeat.md §6). Saved tracks and downloads get persistence in phases 5 and 7. */
+/** Domain models (DriveBeat.md §6). Downloads get persistence in phase 7. */
 
 /** Size of the floating bubble; the opened mini player is the same for both. */
 enum class BubbleSize { SMALL, LARGE }
@@ -23,18 +23,6 @@ data class Track(
 ) {
     val isOfflineReady: Boolean get() = localUri != null
 }
-
-enum class ResolutionStatus { LINKED, AWAITING_SOURCE }
-
-data class SavedTrack(
-    val id: Long,
-    val title: String,
-    val artist: String,
-    val sourceApp: String,
-    val savedAt: Long,
-    val linkedTrackId: Long?,
-    val resolutionStatus: ResolutionStatus,
-)
 
 enum class DownloadStatus { PENDING, DOWNLOADING, COMPLETED, FAILED }
 

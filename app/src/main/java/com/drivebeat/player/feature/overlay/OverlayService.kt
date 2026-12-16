@@ -40,6 +40,7 @@ import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
 import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.Connectivity
+import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.feature.player.NowPlayingUi
 import com.drivebeat.player.feature.player.toUi
 import com.drivebeat.player.ui.components.LocalArtworkLoader
@@ -53,7 +54,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -72,8 +75,8 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     private val container get() = (application as DriveBeatApp).container
     private val windows by lazy { getSystemService(WindowManager::class.java) }
     private val nowPlaying: StateFlow<NowPlayingUi?> by lazy {
-        combine(container.localPlayback.state, container.library.tracks) { state, tracks ->
-            state.current?.let { item -> state.toUi(tracks.find { it.id == item.trackId }, positionMs = 0) }
+        combine(container.coordinator.state, container.library.tracks, container.savedTracks.savedKeys) { state, tracks, savedKeys ->
+            state.toUi(tracks, savedKeys, localPositionMs = 0)
         }.stateIn(scope, SharingStarted.Eagerly, null)
     }
     private val connectivity by lazy { container.connectivity.state.stateIn(scope, SharingStarted.Eagerly, Connectivity.OFFLINE) }
@@ -108,6 +111,9 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
         showNotification()
         container.localPlayback.connect()
+        container.externalSessions.refreshAccess()
+        // The bar has another width for other apps.
+        scope.launch { nowPlaying.map { it?.sourceType }.distinctUntilChanged().collect { place() } }
         scope.launch {
             // Size and position must be known before the first window is shown.
             bubbleSize = container.settings.settings.first().bubbleSize
@@ -203,7 +209,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
     private fun updateParams() {
         val area = area()
-        params.width = (if (expanded) px(MiniPlayerSize.BarWidth) else bubblePx).coerceAtMost(area.right - area.left)
+        params.width = (if (expanded) px(MiniPlayerSize.barWidth(nowPlaying.value?.sourceType == SourceType.EXTERNAL)) else bubblePx).coerceAtMost(area.right - area.left)
         params.height = if (expanded) px(MiniPlayerSize.BarHeight) else bubblePx
         val fitted = area.fit(wanted ?: area.defaultPosition(bubblePx), params.width, params.height)
         params.x = fitted.x
@@ -241,9 +247,10 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                         state = state,
                         connectivity = network,
                         onOpenApp = ::openApp,
-                        onPrevious = container.localPlayback::previous,
+                        onPrevious = container.coordinator::previous,
                         onPlayPause = ::playPause,
-                        onNext = container.localPlayback::next,
+                        onNext = container.coordinator::next,
+                        onSave = ::toggleSaved,
                         onCollapse = { setExpandedState(false) },
                     )
                 } else {
@@ -254,10 +261,15 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     private fun playPause() {
-        if (nowPlaying.value != null) return container.localPlayback.togglePlay()
+        if (nowPlaying.value != null) return container.coordinator.togglePlay()
         scope.launch {
             if (container.library.tracks.first().isEmpty()) openApp() else container.localPlayback.resume()
         }
+    }
+
+    private fun toggleSaved() {
+        val playing = container.coordinator.state.value.external ?: return
+        scope.launch { container.savedTracks.toggle(playing) }
     }
 
     private fun openApp() = startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

@@ -115,8 +115,18 @@
     <string name="overlay_notification">Nút nổi đang bật</string>
     <string name="overlay_turn_off">Tắt nút nổi</string>
     <string name="overlay_permission_hint">Cần quyền hiển thị trên ứng dụng khác: bấm Cấp quyền, tìm DriveBeat trong danh sách rồi bật.</string>
-    <string name="overlay_permission_missing_screen">Thiết bị này không có màn hình cấp quyền hiển thị nổi</string>
     <string name="settings_bubble_size">Kích thước nút nổi</string>
     <string name="bubble_small">Nhỏ</string>
     <string name="bubble_large">Lớn</string>
+    <string name="action_track_saved">Đã lưu</string>
+    <string name="settings_external">Ứng dụng nhạc khác</string>
+    <string name="external_access_on">Đã bật: DriveBeat hiển thị và điều khiển được nhạc đang phát ở YouTube, Zing MP3…</string>
+    <string name="external_access_hint">Để hiện và điều khiển nhạc ở YouTube, Zing MP3, Android yêu cầu quyền truy cập thông báo. DriveBeat không đọc thông báo của bạn. Bấm Cấp quyền, bật DriveBeat, rồi kéo hộp thoại xuống để bấm Cho phép (Allow).</string>
+    <string name="permission_missing_screen">Thiết bị này không có màn hình cấp quyền này</string>
+    <string name="saved_delete">Xóa bài đã lưu</string>
+    <string name="saved_delete_message">Bỏ “%1$s” khỏi danh sách đã lưu? File nhạc trên máy không bị xóa.</string>
+    <string name="saved_link_title">Chọn file nhạc cho bài này</string>
+    <string name="saved_unlink">Bỏ liên kết</string>
+    <string name="saved_suggested">Gợi ý</string>
+    <string name="saved_all_files">Các bài khác</string>
 </resources>

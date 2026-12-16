@@ -111,8 +111,18 @@
     <string name="overlay_notification">Floating button is on</string>
     <string name="overlay_turn_off">Turn off</string>
     <string name="overlay_permission_hint">Needs permission to display over other apps: tap Grant, find DriveBeat in the list and turn it on.</string>
-    <string name="overlay_permission_missing_screen">This device has no overlay permission screen</string>
     <string name="settings_bubble_size">Floating button size</string>
     <string name="bubble_small">Small</string>
     <string name="bubble_large">Large</string>
+    <string name="action_track_saved">Saved</string>
+    <string name="settings_external">Other music apps</string>
+    <string name="external_access_on">On: DriveBeat shows and controls what YouTube, Zing MP3… are playing</string>
+    <string name="external_access_hint">To show and control music from YouTube or Zing MP3, Android requires notification access. DriveBeat does not read your notifications. Tap Grant, turn DriveBeat on, then scroll the dialog down to Allow.</string>
+    <string name="permission_missing_screen">This device has no screen for this permission</string>
+    <string name="saved_delete">Delete saved track</string>
+    <string name="saved_delete_message">Remove “%1$s” from your saved tracks? The music file stays on the device.</string>
+    <string name="saved_link_title">Choose the music file for this track</string>
+    <string name="saved_unlink">Unlink</string>
+    <string name="saved_suggested">Suggested</string>
+    <string name="saved_all_files">Other songs</string>
 </resources>

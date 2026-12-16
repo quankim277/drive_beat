@@ -1,13 +1,15 @@
 package com.drivebeat.player.feature.player
 
+import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.drivebeat.player.core.network.ConnectivityMonitor
-import com.drivebeat.player.data.repository.LibraryRepository
+import com.drivebeat.player.AppContainer
 import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.domain.model.Track
-import com.drivebeat.player.playback.local.LocalPlaybackController
+import com.drivebeat.player.domain.model.songKey
+import com.drivebeat.player.playback.coordinator.ActivePlayback
+import com.drivebeat.player.playback.external.ExternalPlayback
 import com.drivebeat.player.playback.local.LocalPlaybackState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,47 +20,49 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class PlayerViewModel(
-    private val playback: LocalPlaybackController,
-    private val library: LibraryRepository,
-    connectivityMonitor: ConnectivityMonitor,
-) : ViewModel() {
+class PlayerViewModel(container: AppContainer) : ViewModel() {
+    private val coordinator = container.coordinator
+    private val playback = container.localPlayback
+    private val library = container.library
+    private val savedTracks = container.savedTracks
     private val whileVisible = SharingStarted.WhileSubscribed(5_000)
 
     val queue: StateFlow<LocalPlaybackState> = playback.state
     val failedTracks = playback.failedTracks
 
     val connectivity: StateFlow<Connectivity> =
-        connectivityMonitor.state.stateIn(viewModelScope, whileVisible, Connectivity.OFFLINE)
+        container.connectivity.state.stateIn(viewModelScope, whileVisible, Connectivity.OFFLINE)
 
-    private val position = flow {
+    private val ticks = flow {
         while (true) {
-            emit(playback.positionMs)
+            emit(Unit)
             delay(500)
         }
     }
 
     val nowPlaying: StateFlow<NowPlayingUi?> =
-        combine(playback.state, library.tracks, position) { state, tracks, positionMs ->
-            state.current?.let { item -> state.toUi(tracks.find { it.id == item.trackId }, positionMs) }
+        combine(coordinator.state, library.tracks, savedTracks.savedKeys, ticks) { state, tracks, savedKeys, _ ->
+            state.toUi(tracks, savedKeys, playback.positionMs)
         }.stateIn(viewModelScope, whileVisible, null)
 
     init {
         playback.connect()
     }
 
-    /** Resumes the queue; with nothing queued, the last one or the whole library. */
+    /** Controls whatever is shown. With no app to control it resumes the queue; with nothing queued, the last one or the whole library. */
     fun playPause(onLibraryEmpty: () -> Unit) {
-        if (playback.state.value.current != null) return playback.togglePlay()
+        val state = coordinator.state.value
+        if (state.external != null || state.local.current != null) return coordinator.togglePlay()
         viewModelScope.launch {
             if (library.tracks.first().isEmpty()) onLibraryEmpty() else playback.resume()
         }
     }
 
     fun play(tracks: List<Track>, index: Int) = playback.play(tracks.map { it.id }, index)
-    fun next() = playback.next()
-    fun previous() = playback.previous()
-    fun seekTo(ms: Long) = playback.seekTo(ms)
+    fun next() = coordinator.next()
+    fun previous() = coordinator.previous()
+    fun seekTo(ms: Long) = coordinator.seekTo(ms)
+    fun openSourceApp() = coordinator.openSourceApp()
     fun toggleShuffle() = playback.toggleShuffle()
     fun cycleRepeat() = playback.cycleRepeat()
     fun playQueueItem(index: Int) = playback.playQueueItem(index)
@@ -68,9 +72,39 @@ class PlayerViewModel(
         val id = playback.state.value.current?.trackId ?: return
         viewModelScope.launch { library.toggleFavorite(id) }
     }
+
+    /** Saves the song another app is playing, or removes it again. */
+    fun toggleSaved() {
+        val playing = coordinator.state.value.external ?: return
+        viewModelScope.launch { savedTracks.toggle(playing) }
+    }
 }
 
-internal fun LocalPlaybackState.toUi(track: Track?, positionMs: Long): NowPlayingUi {
+/** Null when there is nothing to show. [localPositionMs] is only used for DriveBeat's own queue. */
+internal fun ActivePlayback.toUi(tracks: List<Track>, savedKeys: Set<String>, localPositionMs: Long): NowPlayingUi? =
+    external?.toUi(isSaved = songKey(external.title, external.artist) in savedKeys)
+        ?: local.current?.let { item -> local.toUi(tracks.find { it.id == item.trackId }, localPositionMs) }
+
+private fun ExternalPlayback.toUi(isSaved: Boolean) = NowPlayingUi(
+    title = title,
+    artist = artist,
+    sourceType = SourceType.EXTERNAL,
+    sourceApp = appName,
+    isPlaying = isPlaying,
+    positionMs = position.at(SystemClock.elapsedRealtime(), isPlaying, durationMs),
+    durationMs = durationMs,
+    canPlayPause = canPlayPause,
+    canPrevious = canPrevious,
+    canNext = canNext,
+    canSeek = canSeek,
+    canShuffleRepeat = false,
+    isFavorite = false,
+    isSaved = isSaved,
+    artworkSeed = title.hashCode(),
+    artwork = artwork,
+)
+
+private fun LocalPlaybackState.toUi(track: Track?, positionMs: Long): NowPlayingUi {
     val item = checkNotNull(current)
     return NowPlayingUi(
         title = track?.title ?: item.title,

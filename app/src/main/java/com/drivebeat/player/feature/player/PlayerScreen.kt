@@ -1,5 +1,6 @@
 package com.drivebeat.player.feature.player
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,6 +61,7 @@ data class NowPlayingUi(
     val isPlaying: Boolean,
     val positionMs: Long,
     val durationMs: Long,
+    val canPlayPause: Boolean = true,
     val canPrevious: Boolean,
     val canNext: Boolean,
     val canSeek: Boolean,
@@ -67,9 +69,13 @@ data class NowPlayingUi(
     val shuffle: Boolean = false,
     val repeat: RepeatMode = RepeatMode.OFF,
     val isFavorite: Boolean,
+    /** Bookmarked from another app. */
+    val isSaved: Boolean = false,
     val artworkSeed: Int,
     /** Local file holding the embedded cover, if any. */
     val artworkUri: String? = null,
+    /** Cover handed over by another app. */
+    val artwork: Bitmap? = null,
     /** A playable file exists on the device (always false for external sessions). */
     val isOfflineReady: Boolean = false,
 )
@@ -174,6 +180,7 @@ private fun ArtworkWithSource(state: NowPlayingUi, modifier: Modifier) {
             modifier = Modifier.fillMaxSize().border(1.dp, colors.outlineVariant, shape),
             corner = Dimens.CornerLarge,
             uri = state.artworkUri,
+            bitmap = state.artwork,
         )
         Box(
             modifier = Modifier
@@ -246,7 +253,7 @@ private fun MainControls(state: NowPlayingUi, actions: PlayerActions) {
             DbIcons.SkipPrevious, stringResource(R.string.action_previous), actions.onPrevious,
             enabled = state.canPrevious, filled = true, iconSize = 32.dp,
         )
-        PlayPauseButton(state.isPlaying, actions.onPlayPause)
+        PlayPauseButton(state.isPlaying, actions.onPlayPause, enabled = state.canPlayPause)
         DbIconButton(
             DbIcons.SkipNext, stringResource(R.string.action_next), actions.onNext,
             enabled = state.canNext, filled = true, iconSize = 32.dp,
@@ -273,7 +280,11 @@ private fun SecondaryControls(state: NowPlayingUi, connectivity: Connectivity, a
     ) {
         if (state.sourceType == SourceType.EXTERNAL) {
             // Saving only stores a local bookmark, so it also works offline.
-            DbPillButton(DbIcons.BookmarkAdd, stringResource(R.string.action_save_track), actions.onSaveTrack)
+            DbPillButton(
+                if (state.isSaved) DbIcons.Bookmark else DbIcons.BookmarkAdd,
+                stringResource(if (state.isSaved) R.string.action_track_saved else R.string.action_save_track),
+                actions.onSaveTrack,
+            )
             DbPillButton(DbIcons.OpenInNew, stringResource(R.string.action_open_app), actions.onOpenApp)
         } else {
             DbIconButton(
@@ -325,6 +336,7 @@ fun MiniPlayerBar(
                     state.artworkSeed, Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall,
                     icon = if (state.sourceType == SourceType.EXTERNAL) sourceIcon(state.sourceType, state.sourceApp) else DbIcons.MusicNote,
                     uri = state.artworkUri,
+                    bitmap = state.artwork,
                 )
                 Column(Modifier.weight(1f)) {
                     Text(state.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -335,7 +347,7 @@ fun MiniPlayerBar(
                 }
             }
             ConnectivityBadge(connectivity, Modifier.padding(horizontal = Dimens.Gap), compact = true)
-            PlayPauseButton(state.isPlaying, onPlayPause, size = 48.dp)
+            PlayPauseButton(state.isPlaying, onPlayPause, size = 48.dp, enabled = state.canPlayPause)
             DbIconButton(DbIcons.SkipNext, stringResource(R.string.action_next), onNext, enabled = state.canNext)
         }
     }

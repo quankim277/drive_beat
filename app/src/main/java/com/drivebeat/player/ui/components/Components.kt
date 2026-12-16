@@ -1,5 +1,6 @@
 package com.drivebeat.player.ui.components
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,12 +30,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -57,7 +60,7 @@ import kotlin.math.absoluteValue
 /** Null in previews, where only the placeholder is drawn. */
 val LocalArtworkLoader = staticCompositionLocalOf<ArtworkLoader?> { null }
 
-/** Cover embedded in the file at [uri]; otherwise a muted gradient picked from [seed] with a glyph. */
+/** [bitmap] if given, or the cover embedded in the file at [uri]; otherwise a muted gradient picked from [seed] with a glyph. */
 @Composable
 fun Artwork(
     seed: Int,
@@ -65,6 +68,7 @@ fun Artwork(
     corner: Dp = Dimens.Corner,
     icon: ImageVector = DbIcons.MusicNote,
     uri: String? = null,
+    bitmap: Bitmap? = null,
 ) {
     val loader = LocalArtworkLoader.current
     val (top, bottom) = ArtworkGradients[seed.absoluteValue % ArtworkGradients.size]
@@ -76,7 +80,8 @@ fun Artwork(
         val image by produceState(uri?.let { loader?.cached(it, sizePx) }, uri, sizePx, loader) {
             value = if (uri == null) null else loader?.load(uri, sizePx)
         }
-        when (val cover = image) {
+        val given = remember(bitmap) { bitmap?.asImageBitmap() }
+        when (val cover = given ?: image) {
             null -> Icon(icon, contentDescription = null, tint = Color.White.copy(alpha = 0.28f), modifier = Modifier.fillMaxSize(0.38f))
             else -> Image(cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
@@ -299,13 +304,16 @@ fun DbIconButton(
 }
 
 @Composable
-fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = Dimens.PlayButton) {
+fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = Dimens.PlayButton, enabled: Boolean = true) {
     FilledIconButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.size(size),
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            disabledContentColor = DbColors.TextDisabled,
         ),
     ) {
         Icon(

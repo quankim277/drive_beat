@@ -55,6 +55,7 @@ import com.drivebeat.player.feature.player.PlayerScreen
 import com.drivebeat.player.feature.player.PlayerViewModel
 import com.drivebeat.player.feature.player.QueueScreen
 import com.drivebeat.player.feature.saved.SavedScreen
+import com.drivebeat.player.feature.saved.SavedViewModel
 import com.drivebeat.player.feature.settings.SettingsScreen
 import com.drivebeat.player.feature.settings.SettingsViewModel
 import com.drivebeat.player.ui.icons.DbIcons
@@ -74,6 +75,7 @@ enum class Destination(val icon: ImageVector, @StringRes val label: Int) {
 fun AppShell(
     player: PlayerViewModel,
     library: LibraryViewModel,
+    saved: SavedViewModel,
     settings: SettingsViewModel,
     language: String,
     onLanguage: (String) -> Unit,
@@ -109,9 +111,9 @@ fun AppShell(
             onShuffle = player::toggleShuffle,
             onRepeat = player::cycleRepeat,
             onFavorite = player::toggleFavorite,
-            onSaveTrack = { destination = Destination.SAVED },
+            onSaveTrack = player::toggleSaved,
             onOpenQueue = { showQueue = true },
-            onOpenApp = {},
+            onOpenApp = { player.openSourceApp() },
             onDownload = { destination = Destination.DOWNLOADS },
         )
     }
@@ -133,7 +135,7 @@ fun AppShell(
                             else -> PlayerScreen(current, connectivity, actions)
                         }
                         Destination.LIBRARY -> LibraryScreen(library, queue.current?.trackId, player::play)
-                        Destination.SAVED -> SavedScreen(emptyList())
+                        Destination.SAVED -> SavedScreen(saved, player::play)
                         Destination.DOWNLOADS -> DownloadsScreen(emptyList())
                         Destination.SETTINGS -> SettingsScreen(settings, language, onLanguage)
                     }

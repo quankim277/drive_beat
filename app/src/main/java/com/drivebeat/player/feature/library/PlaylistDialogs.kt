@@ -94,12 +94,12 @@ internal fun NewPlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit
 }
 
 @Composable
-internal fun DeletePlaylistDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun ConfirmDeleteDialog(title: String, message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { DialogTitle(stringResource(R.string.playlist_delete)) },
-        text = { Text(stringResource(R.string.playlist_delete_message, name)) },
+        title = { DialogTitle(title) },
+        text = { Text(message) },
         confirmButton = { DialogButton(stringResource(R.string.action_delete), onClick = onConfirm) },
         dismissButton = { DialogButton(stringResource(R.string.action_cancel), onClick = onDismiss) },
     )

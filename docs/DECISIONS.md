@@ -76,6 +76,18 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Không có nút Lưu / Tải về trên thanh: nhạc trên máy không cần; thêm nút Lưu ở Phase 5 cho nguồn ngoài.
 - Tắt bằng công tắc trong Cài đặt hoặc nút trong thông báo. Sau khi khởi động box, nút nổi hiện lại sau ~90 giây (BOOT_COMPLETED giao trễ).
 
+## 2026-12-16 — Phase 5: ứng dụng nhạc khác và bài đã lưu
+- `MediaListenerService` chỉ để có quyền đọc media session; manifest khai báo `disabled_filter_types` nên hệ thống không giao thông báo nào cho DriveBeat.
+- `ExternalSessionController` theo dõi session theo token, mỗi app một mục; giữ metadata cũ khi app báo tên rỗng lúc chuyển bài. Nút bật/tắt theo `PlaybackState.actions` tại thời điểm đó (YouTube chỉ có nút lùi khi có bài trước).
+- `PlaybackCoordinator` + hàm thuần `SourceSelection.next`: nguồn vừa bắt đầu phát được hiển thị; khi dừng thì giữ nguồn phát gần nhất; chưa nguồn nào phát thì app đang tạm dừng đứng trước hàng chờ trên máy (theo lựa chọn của user).
+  Coordinator không bao giờ tự phát hay tự dừng nguồn khác: audio focus đã lo việc đó. App ngoài bị đóng thì quay về hàng chờ, không tự phát.
+- Chế độ phát (Smart / Offline / External) vẫn chưa có tác dụng, để Phase 6.
+- **Lưu bài**: chỉ lưu chữ (tên, nghệ sĩ, nguồn, id/link nếu có). Trùng = cùng tên + nghệ sĩ, không phân biệt hoa thường và khoảng trắng, tính chung cho mọi app. Bấm lần nữa để bỏ lưu.
+- **Liên kết file** do user chọn; danh sách gợi ý theo số từ trùng trong tên. File tạm mất (rút USB) thì bài về "Chờ nguồn", có lại thì tự nối lại.
+- Room lên version 2 bằng auto-migration, không mất thư viện.
+- Bản debug: quyền xét theo package nên listener của DB Probe cũng đủ để app thấy session; tắt nó khi thử luồng cấp quyền.
+- CarLauncher có lỗi riêng: có thể crash khi một media session biến mất đột ngột (gặp 1 lần khi `kill -9` DriveBeat); nó tự khởi động lại.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.

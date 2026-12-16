@@ -6,12 +6,16 @@ import com.drivebeat.player.core.permissions.AudioPermission
 import com.drivebeat.player.data.database.DriveBeatDatabase
 import com.drivebeat.player.data.repository.LibraryRepository
 import com.drivebeat.player.data.repository.PlaybackSnapshotStore
+import com.drivebeat.player.data.repository.SavedTrackRepository
 import com.drivebeat.player.data.repository.SettingsRepository
 import com.drivebeat.player.data.source.ArtworkLoader
 import com.drivebeat.player.data.source.FolderScanner
 import com.drivebeat.player.data.source.Id3TagReader
 import com.drivebeat.player.data.source.MediaStoreScanner
+import com.drivebeat.player.playback.coordinator.PlaybackCoordinator
+import com.drivebeat.player.playback.external.ExternalSessionController
 import com.drivebeat.player.playback.local.LocalPlaybackController
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Hand-written dependency graph; everything here lives as long as the process. */
@@ -21,16 +25,20 @@ class AppContainer(context: Context) {
     val settings = SettingsRepository(context)
     val snapshots = PlaybackSnapshotStore(context)
     val artwork = ArtworkLoader(context)
+    private val database by lazy { DriveBeatDatabase.create(context) }
     val library by lazy {
         val id3 = Id3TagReader(context)
         LibraryRepository(
-            dao = DriveBeatDatabase.create(context).libraryDao(),
+            dao = database.libraryDao(),
             mediaStore = MediaStoreScanner(context, id3),
             folders = FolderScanner(context, id3),
             permission = audioPermission,
         )
     }
+    val savedTracks by lazy { SavedTrackRepository(database.savedTrackDao()) }
     val localPlayback = LocalPlaybackController(context)
+    val externalSessions = ExternalSessionController(context)
+    val coordinator = PlaybackCoordinator(localPlayback, externalSessions, MainScope())
 
     /** True while DriveBeat itself is on screen; the floating bubble is hidden then. */
     val appVisible = MutableStateFlow(false)

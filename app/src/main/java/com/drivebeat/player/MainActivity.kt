@@ -16,6 +16,7 @@ import com.drivebeat.player.core.locale.AppLocale
 import com.drivebeat.player.feature.library.LibraryViewModel
 import com.drivebeat.player.feature.overlay.OverlayService
 import com.drivebeat.player.feature.player.PlayerViewModel
+import com.drivebeat.player.feature.saved.SavedViewModel
 import com.drivebeat.player.feature.settings.SettingsViewModel
 import com.drivebeat.player.ui.AppShell
 import com.drivebeat.player.ui.components.LocalArtworkLoader
@@ -51,9 +52,10 @@ class MainActivity : ComponentActivity() {
             DriveBeatTheme {
                 CompositionLocalProvider(LocalArtworkLoader provides container.artwork) {
                     AppShell(
-                        player = viewModel { PlayerViewModel(container.localPlayback, container.library, container.connectivity) },
+                        player = viewModel { PlayerViewModel(container) },
                         library = viewModel { LibraryViewModel(container.library, container.audioPermission) },
-                        settings = viewModel { SettingsViewModel(container.settings) },
+                        saved = viewModel { SavedViewModel(container.savedTracks, container.library) },
+                        settings = viewModel { SettingsViewModel(container.settings, container.externalSessions) },
                         language = language,
                         onLanguage = { tag -> AppLocale.set(this, tag) },
                     )
@@ -64,6 +66,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // The user may be coming back from the Notification Access screen.
+        container.externalSessions.refreshAccess()
         container.appVisible.value = true
     }
 

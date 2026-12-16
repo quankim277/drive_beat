@@ -1,7 +1,9 @@
 package com.drivebeat.player.feature.settings
 
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +38,7 @@ import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
 import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.PlaybackMode
+import com.drivebeat.player.service.MediaListenerService
 import com.drivebeat.player.ui.components.DbChip
 import com.drivebeat.player.ui.components.DbPillButton
 import com.drivebeat.player.ui.components.DbSlider
@@ -47,6 +50,7 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel, language: String, onLanguage: (String) -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.settings.collectAsStateWithLifecycle()
+    val externalAccess by viewModel.hasExternalAccess.collectAsStateWithLifecycle()
     LazyColumn(
         modifier.fillMaxSize().padding(horizontal = Dimens.Gutter),
         verticalArrangement = Arrangement.spacedBy(Dimens.Gap),
@@ -64,6 +68,9 @@ fun SettingsScreen(viewModel: SettingsViewModel, language: String, onLanguage: (
                     viewModel::setAutoplayOnBoot,
                 )
             }
+        }
+        item {
+            SectionCard(stringResource(R.string.settings_external)) { ExternalAccessRow(externalAccess) }
         }
         item {
             SectionCard(stringResource(R.string.settings_overlay)) {
@@ -118,23 +125,57 @@ private fun OverlayPermissionRow() {
         onPauseOrDispose { }
     }
     if (granted) return
-    val noScreen = stringResource(R.string.overlay_permission_missing_screen)
+    PermissionRow(
+        stringResource(R.string.overlay_permission_hint),
+        listOf(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))),
+    )
+}
+
+@Composable
+private fun ExternalAccessRow(granted: Boolean) {
+    if (granted) {
+        return Text(
+            stringResource(R.string.external_access_on),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = Dimens.Gutter, vertical = Dimens.GapSmall),
+        )
+    }
+    val listener = ComponentName(LocalContext.current, MediaListenerService::class.java).flattenToString()
+    PermissionRow(
+        stringResource(R.string.external_access_hint),
+        listOfNotNull(
+            // Straight to DriveBeat's own switch where the firmware has that screen, else the list of apps.
+            if (Build.VERSION.SDK_INT >= 30) {
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, listener)
+            } else {
+                null
+            },
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
+        ),
+    )
+}
+
+/** Explains a missing permission; the button opens the first of [screens] this firmware has. */
+@Composable
+private fun PermissionRow(hint: String, screens: List<Intent>) {
+    val context = LocalContext.current
+    val noScreen = stringResource(R.string.permission_missing_screen)
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.Gutter, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
         Text(
-            stringResource(R.string.overlay_permission_hint),
+            hint,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         DbPillButton(DbIcons.OpenInNew, stringResource(R.string.action_grant), {
-            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.fromParts("package", context.packageName, null))
-            // Some firmware ships without this screen.
-            runCatching { context.startActivity(intent) }
-                .onFailure { Toast.makeText(context, noScreen, Toast.LENGTH_LONG).show() }
+            if (screens.none { runCatching { context.startActivity(it) }.isSuccess }) {
+                Toast.makeText(context, noScreen, Toast.LENGTH_LONG).show()
+            }
         })
     }
 }

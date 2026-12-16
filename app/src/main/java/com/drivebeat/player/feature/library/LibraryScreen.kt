@@ -152,8 +152,9 @@ fun LibraryScreen(
         )
     }
     deleting?.let { p ->
-        DeletePlaylistDialog(
-            name = p.name,
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.playlist_delete),
+            message = stringResource(R.string.playlist_delete_message, p.name),
             onConfirm = { viewModel.deletePlaylist(p.id); deleting = null },
             onDismiss = { deleting = null },
         )
@@ -169,36 +170,41 @@ private val LibraryTab.label: Int
 
 @Composable
 private fun SearchRow(query: String, onQuery: (String) -> Unit, onImport: () -> Unit) {
-    // Local copy: text fields must echo typing immediately, the filtered list may lag behind.
-    var text by remember { mutableStateOf(query) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = Dimens.Gap),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
-        OutlinedTextField(
-            value = text,
-            onValueChange = { text = it; onQuery(it) },
-            placeholder = { Text(stringResource(R.string.library_search_hint)) },
-            leadingIcon = { Icon(DbIcons.Search, contentDescription = null) },
-            trailingIcon = if (text.isEmpty()) null else {
-                { DbIconButton(DbIcons.Close, stringResource(R.string.action_clear), { text = ""; onQuery("") }, size = Dimens.TouchMin, iconSize = 22.dp) }
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = RoundedCornerShape(Dimens.Corner),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-            modifier = Modifier.weight(1f).heightIn(min = Dimens.Touch),
-        )
+        SearchField(query, onQuery, Modifier.weight(1f))
         OutlinedButton(onClick = onImport, modifier = Modifier.height(Dimens.Touch)) {
             Icon(DbIcons.Add, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(stringResource(R.string.action_import), modifier = Modifier.padding(start = 6.dp))
         }
     }
+}
+
+@Composable
+internal fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Modifier = Modifier) {
+    // Local copy: text fields must echo typing immediately, the filtered list may lag behind.
+    var text by remember { mutableStateOf(query) }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { text = it; onQuery(it) },
+        placeholder = { Text(stringResource(R.string.library_search_hint)) },
+        leadingIcon = { Icon(DbIcons.Search, contentDescription = null) },
+        trailingIcon = if (text.isEmpty()) null else {
+            { DbIconButton(DbIcons.Close, stringResource(R.string.action_clear), { text = ""; onQuery("") }, size = Dimens.TouchMin, iconSize = 22.dp) }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        shape = RoundedCornerShape(Dimens.Corner),
+        colors = OutlinedTextFieldDefaults.colors(
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ),
+        modifier = modifier.heightIn(min = Dimens.Touch),
+    )
 }
 
 @Composable
@@ -248,7 +254,7 @@ private fun EmptyTracks(ui: LibraryUi, viewModel: LibraryViewModel, onImport: ()
 }
 
 @Composable
-private fun TrackRow(track: Track, isCurrent: Boolean, onClick: () -> Unit, trailing: @Composable () -> Unit) {
+internal fun TrackRow(track: Track, isCurrent: Boolean, onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
