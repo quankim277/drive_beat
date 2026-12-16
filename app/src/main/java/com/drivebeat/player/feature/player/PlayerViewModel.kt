@@ -87,7 +87,8 @@ internal fun ActivePlayback.toUi(tracks: List<Track>, savedKeys: Set<String>, lo
 
 private fun ExternalPlayback.toUi(isSaved: Boolean) = NowPlayingUi(
     title = title,
-    artist = artist,
+    // Apps send the artist a moment after the title: leave the line empty instead of flashing "unknown".
+    artist = artist.orEmpty(),
     sourceType = SourceType.EXTERNAL,
     sourceApp = appName,
     isPlaying = isPlaying,

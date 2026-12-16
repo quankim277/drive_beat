@@ -10,6 +10,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import com.drivebeat.player.core.format.cleanTag
 import com.drivebeat.player.service.MediaListenerService
@@ -27,6 +28,11 @@ class ExternalSessionController(private val context: Context) {
         /** Kept while the app reports an empty title, which happens between two tracks. */
         var metadata: MediaMetadata? = null
         var state: PlaybackState? = null
+            set(value) {
+                field = value
+                gap.onState(value?.state ?: PlaybackState.STATE_NONE, SystemClock.elapsedRealtime())
+            }
+        val gap = TrackGap()
     }
 
     private val manager = context.getSystemService(MediaSessionManager::class.java)
@@ -129,8 +135,14 @@ class ExternalSessionController(private val context: Context) {
         return entry
     }
 
+    private val publishLater = Runnable(::publish)
+
     private fun publish() {
         _sessions.value = playbacks().map { it.second }
+        // No callback comes when a gap turns out to be the end, so look again by then.
+        handler.removeCallbacks(publishLater)
+        val now = SystemClock.elapsedRealtime()
+        if (tracked.values.any { it.gap.isOpen(now) }) handler.postDelayed(publishLater, TrackGap.MAX_MS)
     }
 
     /** One session per app, preferring the one that plays: some apps keep several. */
@@ -140,7 +152,9 @@ class ExternalSessionController(private val context: Context) {
             .distinctBy { it.second.packageName }
 
     private fun Tracked.toPlayback(): ExternalPlayback? {
-        val state = state?.takeIf { it.state != PlaybackState.STATE_NONE } ?: return null
+        val state = state ?: return null
+        val now = SystemClock.elapsedRealtime()
+        if (!gap.isShown(now)) return null
         val metadata = metadata ?: return null
         val title = metadata.title() ?: return null
         return ExternalPlayback(
@@ -153,7 +167,7 @@ class ExternalSessionController(private val context: Context) {
             artwork = ArtKeys.firstNotNullOfOrNull(metadata::getBitmap),
             mediaId = metadata.text(MediaMetadata.METADATA_KEY_MEDIA_ID),
             mediaUrl = metadata.text(MediaMetadata.METADATA_KEY_MEDIA_URI),
-            isPlaying = isPlayingState(state.state),
+            isPlaying = gap.isPlaying(now),
             actions = state.actions,
             // While buffering the clock stands still.
             position = PositionReport(

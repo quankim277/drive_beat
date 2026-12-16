@@ -51,3 +51,37 @@ fun isPlayingState(state: Int): Boolean = when (state) {
     -> true
     else -> false
 }
+
+/**
+ * Bridges the gap between two tracks. YouTube reports STOPPED and then NONE for about two seconds on
+ * every skip, longer on a slow network; taken literally, that looks like the app was closed.
+ * Times are SystemClock.elapsedRealtime values.
+ */
+class TrackGap {
+    private var state = PlaybackState.STATE_NONE
+    private var gapSince: Long? = null
+    private var wasPlaying = false
+    private var wasShown = false
+
+    fun onState(newState: Int, now: Long) {
+        state = newState
+        if (newState == PlaybackState.STATE_STOPPED || newState == PlaybackState.STATE_NONE) {
+            if (gapSince == null) gapSince = now
+        } else {
+            gapSince = null
+            wasPlaying = isPlayingState(newState)
+        }
+        if (newState != PlaybackState.STATE_NONE) wasShown = true
+    }
+
+    fun isOpen(now: Long) = gapSince?.let { now - it < MAX_MS } == true
+
+    /** False once the app really has nothing to play. */
+    fun isShown(now: Long) = state != PlaybackState.STATE_NONE || (wasShown && isOpen(now))
+
+    fun isPlaying(now: Long) = isPlayingState(state) || (wasPlaying && isOpen(now))
+
+    companion object {
+        const val MAX_MS = 10_000L
+    }
+}

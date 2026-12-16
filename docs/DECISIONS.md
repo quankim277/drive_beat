@@ -79,6 +79,7 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 ## 2026-12-16 — Phase 5: ứng dụng nhạc khác và bài đã lưu
 - `MediaListenerService` chỉ để có quyền đọc media session; manifest khai báo `disabled_filter_types` nên hệ thống không giao thông báo nào cho DriveBeat.
 - `ExternalSessionController` theo dõi session theo token, mỗi app một mục; giữ metadata cũ khi app báo tên rỗng lúc chuyển bài. Nút bật/tắt theo `PlaybackState.actions` tại thời điểm đó (YouTube chỉ có nút lùi khi có bài trước).
+- Khi chuyển bài, YouTube báo STOPPED (~1,3 giây) rồi NONE (~0,7 giây hoặc hơn) trước khi phát bài mới. `TrackGap` giữ nguyên nguồn trong khoảng trống này, tối đa 10 giây; quá hạn mới coi là app đã ngừng.
 - `PlaybackCoordinator` + hàm thuần `SourceSelection.next`: nguồn vừa bắt đầu phát được hiển thị; khi dừng thì giữ nguồn phát gần nhất; chưa nguồn nào phát thì app đang tạm dừng đứng trước hàng chờ trên máy (theo lựa chọn của user).
   Coordinator không bao giờ tự phát hay tự dừng nguồn khác: audio focus đã lo việc đó. App ngoài bị đóng thì quay về hàng chờ, không tự phát.
 - Chế độ phát (Smart / Offline / External) vẫn chưa có tác dụng, để Phase 6.
