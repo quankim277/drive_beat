@@ -22,9 +22,10 @@ android {
 
     buildTypes {
         release {
+            // Same key as debug: both builds install over each other without losing data or permissions.
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

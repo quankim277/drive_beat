@@ -102,6 +102,22 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Wi-Fi của box có lúc tự ngắt sau vài giây khi nối hotspot điện thoại: log là `IpReachabilityMonitor ... LOST_PROVISIONING` với một địa chỉ IPv6. Do Android và hotspot, không phải DriveBeat.
 - Hàng chờ đã phát hết: nút Play và "Phát nhạc offline" phát lại từ bài đầu (Media3 mặc định chỉ lặp lại bài cuối).
 
+## 2026-12-16 — Phase 8: bản release và khởi động
+- Box chạy bản **release** (R8 toàn app), ký bằng khóa debug để cài đè không mất dữ liệu/quyền. Bỏ `packageScope` của template: tối ưu một phần làm app crash khi mở (`IllegalAccessError kotlin.sequences`).
+
+  | Đo trên box | debug | release |
+  |---|---|---|
+  | APK | 17,5 MB | 2,8 MB |
+  | Mở app (cold start, trung vị 5 lần) | 1317 ms | 406 ms |
+  | RAM khi đang mở / chỉ còn nút nổi | 109 / 93 MB | 56 / 50 MB |
+  | Cuộn Thư viện, frame p50 / p90 | 26 / 57 ms | 20 / 36 ms |
+
+- Không làm Baseline Profile: biên dịch toàn bộ app bằng `cmd package compile -m speed` chỉ giảm còn 357 ms, không đáng thêm module và dependency.
+- Khôi phục sau reboot chạy từ `MediaListenerService` (hệ thống bind sớm) thay vì chờ `BOOT_COMPLETED`: nút nổi hiện ở giây 28 thay vì 126. `BOOT_COMPLETED` giữ làm dự phòng khi chưa cấp quyền đọc thông báo. Tự phát tối đa một lần mỗi lần khởi động (`BOOT_COUNT`).
+- Trợ lý Kiki nói lời chào lúc khởi động và giành audio focus tạm thời; DriveBeat nhường rồi tự phát tiếp.
+- Không viết log/crash riêng: Android đã giữ qua reboot, đọc bằng `tools/health.ps1`.
+- Chưa đo: thư viện 1.000+ bài (box đang có 11 bài).
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.

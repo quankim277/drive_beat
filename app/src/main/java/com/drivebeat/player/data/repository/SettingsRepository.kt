@@ -49,6 +49,16 @@ class SettingsRepository(context: Context) {
         }
     }
 
+    /** True the first time it is asked about this [boot], false from then on. */
+    suspend fun claimBoot(boot: Int): Boolean {
+        var first = false
+        store.edit {
+            first = it[LAST_BOOT] != boot
+            it[LAST_BOOT] = boot
+        }
+        return first
+    }
+
     suspend fun setMode(mode: PlaybackMode) { store.edit { it[MODE] = mode.name } }
     suspend fun setAutoplayOnBoot(on: Boolean) { store.edit { it[AUTOPLAY] = on } }
     suspend fun setOverlayEnabled(on: Boolean) { store.edit { it[OVERLAY] = on } }
@@ -60,6 +70,7 @@ class SettingsRepository(context: Context) {
         val AUTOPLAY = booleanPreferencesKey("autoplay_on_boot")
         val OVERLAY = booleanPreferencesKey("overlay_enabled")
         val BUBBLE_SIZE = stringPreferencesKey("bubble_size")
+        val LAST_BOOT = intPreferencesKey("last_boot")
         val OVERLAY_X = intPreferencesKey("overlay_x")
         val OVERLAY_Y = intPreferencesKey("overlay_y")
         val COLLAPSE = intPreferencesKey("overlay_collapse_sec")

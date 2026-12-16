@@ -13,11 +13,13 @@ Trả lời user bằng tiếng Việt.
 - Build: `.\gradlew.bat assembleDebug`
 - Unit test: `.\gradlew.bat testDebugUnitTest`
 - Lint: `.\gradlew.bat lintDebug`
-- Deploy (build + install + launch): `.\tools\deploy.ps1` (thêm `-SkipBuild` để chỉ cài lại)
+- Deploy bản release (build + install + launch): `.\tools\deploy.ps1` (`-SkipBuild` để chỉ cài lại, `-DebugBuild` cho bản debug).
+  Box dùng bản release; hai bản cùng khóa nên cài đè không mất dữ liệu. Sửa code xong phải thử bản release (R8).
+- Sức khỏe app sau chuyến đi (crash, lý do thoát, RAM): `.\tools\health.ps1`
 - Logcat theo process app: `.\tools\logcat.ps1`
 - Screenshot: `.\tools\screenshot.ps1 -Name <phase>-<screen>` → `docs\screens\`
 - Probe: `adb shell dumpsys media_session`, `adb shell dumpsys activity services com.drivebeat.player`
-- DB Probe (debug-only, `app/src/debug/.../probe/`): `adb shell am start -n com.drivebeat.player/.probe.ProbeActivity`;
+- DB Probe (chỉ có trong bản debug, `app/src/debug/.../probe/`): `adb shell am start -n com.drivebeat.player/.probe.ProbeActivity`;
   lấy log: `.\tools\probe-log.ps1` (log nằm trong `docs\poc\logs\`, bị gitignore)
 - Test DB trên box: `.\gradlew.bat assembleDebugAndroidTest`, `adb install -r -t <apk>`, rồi `adb shell am instrument -w com.drivebeat.player.test/androidx.test.runner.AndroidJUnitRunner`.
   Không dùng `connectedAndroidTest` (gỡ app, mất dữ liệu và quyền). Instrument sẽ tắt app: mở lại app trước khi `input tap`.
