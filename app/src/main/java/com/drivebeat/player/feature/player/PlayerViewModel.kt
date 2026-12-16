@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drivebeat.player.AppContainer
 import com.drivebeat.player.domain.model.Connectivity
+import com.drivebeat.player.domain.model.PlaybackMode
 import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.domain.model.Track
 import com.drivebeat.player.domain.model.songKey
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -32,6 +34,9 @@ class PlayerViewModel(container: AppContainer) : ViewModel() {
 
     val connectivity: StateFlow<Connectivity> =
         container.connectivity.state.stateIn(viewModelScope, whileVisible, Connectivity.OFFLINE)
+
+    val mode: StateFlow<PlaybackMode> =
+        coordinator.state.map { it.mode }.stateIn(viewModelScope, whileVisible, coordinator.state.value.mode)
 
     private val ticks = flow {
         while (true) {
@@ -52,7 +57,7 @@ class PlayerViewModel(container: AppContainer) : ViewModel() {
     /** Controls whatever is shown. With no app to control it resumes the queue; with nothing queued, the last one or the whole library. */
     fun playPause(onLibraryEmpty: () -> Unit) {
         val state = coordinator.state.value
-        if (state.external != null || state.local.current != null) return coordinator.togglePlay()
+        if (!state.isEmpty) return coordinator.togglePlay()
         viewModelScope.launch {
             if (library.tracks.first().isEmpty()) onLibraryEmpty() else playback.resume()
         }
@@ -62,6 +67,7 @@ class PlayerViewModel(container: AppContainer) : ViewModel() {
     fun next() = coordinator.next()
     fun previous() = coordinator.previous()
     fun seekTo(ms: Long) = coordinator.seekTo(ms)
+    fun playLocal() = coordinator.playLocal()
     fun openSourceApp() = coordinator.openSourceApp()
     fun toggleShuffle() = playback.toggleShuffle()
     fun cycleRepeat() = playback.cycleRepeat()
@@ -82,10 +88,13 @@ class PlayerViewModel(container: AppContainer) : ViewModel() {
 
 /** Null when there is nothing to show. [localPositionMs] is only used for DriveBeat's own queue. */
 internal fun ActivePlayback.toUi(tracks: List<Track>, savedKeys: Set<String>, localPositionMs: Long): NowPlayingUi? =
-    external?.toUi(isSaved = songKey(external.title, external.artist) in savedKeys)
-        ?: local.current?.let { item -> local.toUi(tracks.find { it.id == item.trackId }, localPositionMs) }
+    external?.toUi(
+        isSaved = songKey(external.title, external.artist) in savedKeys,
+        suggestLocal = suggestLocal && tracks.isNotEmpty(),
+    )
+        ?: local?.current?.let { item -> local.toUi(tracks.find { it.id == item.trackId }, localPositionMs) }
 
-private fun ExternalPlayback.toUi(isSaved: Boolean) = NowPlayingUi(
+private fun ExternalPlayback.toUi(isSaved: Boolean, suggestLocal: Boolean) = NowPlayingUi(
     title = title,
     // Apps send the artist a moment after the title: leave the line empty instead of flashing "unknown".
     artist = artist.orEmpty(),
@@ -101,6 +110,7 @@ private fun ExternalPlayback.toUi(isSaved: Boolean) = NowPlayingUi(
     canShuffleRepeat = false,
     isFavorite = false,
     isSaved = isSaved,
+    suggestLocal = suggestLocal,
     artworkSeed = title.hashCode(),
     artwork = artwork,
 )

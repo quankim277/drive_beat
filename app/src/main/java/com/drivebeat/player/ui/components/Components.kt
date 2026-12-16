@@ -167,23 +167,24 @@ fun DbChip(label: String, selected: Boolean, modifier: Modifier = Modifier, onCl
     }
 }
 
-/** 48dp pill button with icon + label (secondary actions on the player). */
+/** 48dp pill button with icon + label (secondary actions on the player). [highlighted] marks the suggested one. */
 @Composable
-fun DbPillButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DbPillButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, highlighted: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
         modifier = modifier,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = if (highlighted) colors.primaryContainer else colors.surfaceContainerHigh,
+        contentColor = if (highlighted) colors.onPrimaryContainer else colors.onSurface,
+        border = BorderStroke(1.dp, if (highlighted) colors.primary else colors.outlineVariant),
     ) {
         Row(
             Modifier.height(Dimens.TouchMin).padding(horizontal = Dimens.Gutter),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.GapSmall),
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription = null, tint = if (highlighted) colors.primary else colors.secondary, modifier = Modifier.size(22.dp))
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }

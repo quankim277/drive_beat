@@ -17,6 +17,7 @@ import com.drivebeat.player.playback.external.ExternalSessionController
 import com.drivebeat.player.playback.local.LocalPlaybackController
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 /** Hand-written dependency graph; everything here lives as long as the process. */
 class AppContainer(context: Context) {
@@ -38,7 +39,9 @@ class AppContainer(context: Context) {
     val savedTracks by lazy { SavedTrackRepository(database.savedTrackDao()) }
     val localPlayback = LocalPlaybackController(context)
     val externalSessions = ExternalSessionController(context)
-    val coordinator = PlaybackCoordinator(localPlayback, externalSessions, MainScope())
+    val coordinator = PlaybackCoordinator(
+        localPlayback, externalSessions, connectivity.state, settings.settings.map { it.mode }, MainScope(),
+    )
 
     /** True while DriveBeat itself is on screen; the floating bubble is hidden then. */
     val appVisible = MutableStateFlow(false)

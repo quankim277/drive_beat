@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
 import com.drivebeat.player.DriveBeatApp
+import com.drivebeat.player.domain.model.PlaybackMode
 import com.drivebeat.player.feature.overlay.OverlayService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,7 @@ class BootReceiver : BroadcastReceiver() {
                 if (settings.overlayEnabled) OverlayService.start(context)
                 // This broadcast can arrive minutes after boot: never talk over music already started elsewhere.
                 val busy = context.getSystemService(AudioManager::class.java).isMusicActive
-                if (!busy && settings.autoplayOnBoot) {
+                if (!busy && settings.autoplayOnBoot && settings.mode != PlaybackMode.EXTERNAL_CONTROL) {
                     container.localPlayback.resume()
                     // Stay alive until the foreground service has taken over.
                     withTimeoutOrNull(8_000) { container.localPlayback.state.first { it.isPlaying } }

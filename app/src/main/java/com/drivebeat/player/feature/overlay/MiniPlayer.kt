@@ -82,6 +82,7 @@ fun MiniBar(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
     onSave: () -> Unit,
+    onPlayLocal: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -122,7 +123,13 @@ fun MiniBar(
             Control(DbIcons.SkipPrevious, R.string.action_previous, onPrevious, enabled = state?.canPrevious == true)
             PlayPauseButton(state?.isPlaying == true, onPlayPause, size = 56.dp, enabled = state?.canPlayPause != false)
             Control(DbIcons.SkipNext, R.string.action_next, onNext, enabled = state?.canNext == true)
-            if (state?.sourceType == SourceType.EXTERNAL) {
+            if (state?.suggestLocal == true) {
+                // Takes the place of Save: without Internet this is the button that matters.
+                DbIconButton(
+                    DbIcons.SourceLocal, stringResource(R.string.action_play_offline), onPlayLocal,
+                    active = true, size = Dimens.TouchMin, iconSize = 24.dp,
+                )
+            } else if (state?.sourceType == SourceType.EXTERNAL) {
                 DbIconButton(
                     if (state.isSaved) DbIcons.Bookmark else DbIcons.BookmarkAdd,
                     stringResource(if (state.isSaved) R.string.action_track_saved else R.string.action_save_track),

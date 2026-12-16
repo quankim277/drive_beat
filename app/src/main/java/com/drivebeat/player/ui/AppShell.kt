@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drivebeat.player.R
+import com.drivebeat.player.domain.model.PlaybackMode
 import com.drivebeat.player.feature.downloads.DownloadsScreen
 import com.drivebeat.player.feature.library.LibraryScreen
 import com.drivebeat.player.feature.library.LibraryViewModel
@@ -85,6 +86,7 @@ fun AppShell(
     val nowPlaying by player.nowPlaying.collectAsStateWithLifecycle()
     val connectivity by player.connectivity.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
+    val mode by player.mode.collectAsStateWithLifecycle()
     val playPause = { player.playPause(onLibraryEmpty = { destination = Destination.LIBRARY }) }
 
     val context = LocalContext.current
@@ -114,6 +116,7 @@ fun AppShell(
             onSaveTrack = player::toggleSaved,
             onOpenQueue = { showQueue = true },
             onOpenApp = { player.openSourceApp() },
+            onPlayLocal = player::playLocal,
             onDownload = { destination = Destination.DOWNLOADS },
         )
     }
@@ -131,7 +134,7 @@ fun AppShell(
                     when (destination) {
                         Destination.PLAYER -> when {
                             showQueue -> QueueScreen(queue, player::playQueueItem, player::removeQueueItem, onBack = { showQueue = false })
-                            current == null -> NothingPlaying(connectivity, playPause)
+                            current == null -> NothingPlaying(connectivity, mode == PlaybackMode.EXTERNAL_CONTROL, playPause)
                             else -> PlayerScreen(current, connectivity, actions)
                         }
                         Destination.LIBRARY -> LibraryScreen(library, queue.current?.trackId, player::play)

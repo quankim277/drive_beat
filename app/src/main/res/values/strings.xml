@@ -69,9 +69,9 @@
     <!-- Settings -->
     <string name="settings_playback">Phát nhạc</string>
     <string name="mode_smart">Thông minh</string>
-    <string name="mode_smart_desc">Ưu tiên ứng dụng nhạc đang mở; mất mạng thì chuyển sang nhạc offline</string>
+    <string name="mode_smart_desc">Ưu tiên ứng dụng nhạc đang mở; mất mạng thì hiện nút phát nhạc offline</string>
     <string name="mode_offline">Chỉ offline</string>
-    <string name="mode_offline_desc">Chỉ phát nhạc đã có trên máy</string>
+    <string name="mode_offline_desc">Chỉ hiện và phát nhạc đã có trên máy</string>
     <string name="mode_external">Điều khiển ứng dụng khác</string>
     <string name="mode_external_desc">Chỉ điều khiển YouTube, Zing MP3… đang phát</string>
     <string name="settings_autoplay">Tự phát khi khởi động</string>
@@ -128,4 +128,6 @@
     <string name="saved_unlink">Bỏ liên kết</string>
     <string name="saved_suggested">Gợi ý</string>
     <string name="saved_all_files">Các bài khác</string>
+    <string name="action_play_offline">Phát nhạc offline</string>
+    <string name="player_external_hint">Mở YouTube hoặc Zing MP3 rồi phát nhạc, DriveBeat sẽ hiện ở đây</string>
 </resources>

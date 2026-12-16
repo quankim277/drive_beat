@@ -40,6 +40,7 @@ import com.drivebeat.player.R
 import com.drivebeat.player.core.locale.AppLocale
 import com.drivebeat.player.domain.model.BubbleSize
 import com.drivebeat.player.domain.model.Connectivity
+import com.drivebeat.player.domain.model.PlaybackMode
 import com.drivebeat.player.domain.model.SourceType
 import com.drivebeat.player.feature.player.NowPlayingUi
 import com.drivebeat.player.feature.player.toUi
@@ -253,6 +254,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                         onPlayPause = ::playPause,
                         onNext = container.coordinator::next,
                         onSave = ::toggleSaved,
+                        onPlayLocal = container.coordinator::playLocal,
                     )
                 } else {
                     MiniBubble(state, onExpand = { setExpandedState(true) })
@@ -262,7 +264,9 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     }
 
     private fun playPause() {
-        if (nowPlaying.value != null) return container.coordinator.togglePlay()
+        val state = container.coordinator.state.value
+        if (!state.isEmpty) return container.coordinator.togglePlay()
+        if (state.mode == PlaybackMode.EXTERNAL_CONTROL) return openApp()
         scope.launch {
             if (container.library.tracks.first().isEmpty()) openApp() else container.localPlayback.resume()
         }

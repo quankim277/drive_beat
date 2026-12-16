@@ -1,5 +1,6 @@
 package com.drivebeat.player.playback.coordinator
 
+import com.drivebeat.player.domain.model.PlaybackMode
 import com.drivebeat.player.playback.coordinator.SourceSnapshot.ExternalSource
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -12,7 +13,7 @@ class SourceSelectionTest {
         SourceSnapshot(queue, local, apps.map { (name, playing) -> ExternalSource(name, playing) })
 
     /** Source shown after each snapshot in turn. */
-    private fun run(vararg steps: SourceSnapshot): PlaybackSource =
+    private fun run(vararg steps: SourceSnapshot): PlaybackSource? =
         steps.fold(SourceSelection()) { selection, step -> selection.next(step) }.active
 
     @Test fun `only the local queue`() = assertEquals(PlaybackSource.Local, run(snapshot()))
@@ -59,4 +60,53 @@ class SourceSelectionTest {
         youTube,
         run(snapshot(local = true), snapshot(queue = false, apps = arrayOf("youtube" to false))),
     )
+
+    // Without Internet
+
+    private val offline = { s: SourceSnapshot -> s.copy(online = false) }
+
+    @Test fun `offline the own queue comes before a paused app`() =
+        assertEquals(PlaybackSource.Local, run(offline(snapshot(apps = arrayOf("youtube" to false)))))
+
+    @Test fun `offline with no queue still shows the app`() =
+        assertEquals(youTube, run(offline(snapshot(queue = false, apps = arrayOf("youtube" to false)))))
+
+    @Test fun `losing the network keeps the app on screen, playing or stalled`() {
+        val playing = snapshot(apps = arrayOf("youtube" to true))
+        val stalled = snapshot(apps = arrayOf("youtube" to false))
+        assertEquals(youTube, run(playing, offline(playing)))
+        assertEquals(youTube, run(playing, offline(playing), offline(stalled)))
+    }
+
+    @Test fun `network coming back does not interrupt the queue`() {
+        val queue = snapshot(local = true, apps = arrayOf("youtube" to false))
+        assertEquals(PlaybackSource.Local, run(offline(queue), queue))
+        assertEquals(PlaybackSource.Local, run(offline(queue), queue, snapshot(apps = arrayOf("youtube" to false))))
+    }
+
+    // Modes
+
+    private val offlineOnly = { s: SourceSnapshot -> s.copy(mode = PlaybackMode.OFFLINE_ONLY) }
+    private val externalOnly = { s: SourceSnapshot -> s.copy(mode = PlaybackMode.EXTERNAL_CONTROL) }
+
+    @Test fun `offline only ignores other apps`() {
+        assertEquals(PlaybackSource.Local, run(offlineOnly(snapshot(apps = arrayOf("youtube" to true)))))
+        assertEquals(PlaybackSource.Local, run(offlineOnly(snapshot(queue = false, apps = arrayOf("youtube" to true)))))
+    }
+
+    @Test fun `external control shows apps, or nothing`() {
+        assertEquals(null, run(externalOnly(snapshot())))
+        assertEquals(youTube, run(externalOnly(snapshot(apps = arrayOf("youtube" to false)))))
+        assertEquals(youTube, run(offline(externalOnly(snapshot(apps = arrayOf("youtube" to false))))))
+    }
+
+    @Test fun `external control still shows a song started from the library`() =
+        assertEquals(PlaybackSource.Local, run(externalOnly(snapshot(local = true)), externalOnly(snapshot())))
+
+    @Test fun `changing the mode takes effect at once`() {
+        val bothPaused = snapshot(apps = arrayOf("youtube" to false))
+        assertEquals(youTube, run(snapshot(local = true), bothPaused, externalOnly(bothPaused)))
+        assertEquals(PlaybackSource.Local, run(snapshot(apps = arrayOf("youtube" to true)), offlineOnly(bothPaused)))
+        assertEquals(PlaybackSource.Local, run(snapshot(local = true), externalOnly(snapshot(local = true))))
+    }
 }

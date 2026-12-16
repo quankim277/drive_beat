@@ -71,6 +71,8 @@ data class NowPlayingUi(
     val isFavorite: Boolean,
     /** Bookmarked from another app. */
     val isSaved: Boolean = false,
+    /** Another app lost its Internet: offer to continue with the music on the device. */
+    val suggestLocal: Boolean = false,
     val artworkSeed: Int,
     /** Local file holding the embedded cover, if any. */
     val artworkUri: String? = null,
@@ -91,6 +93,7 @@ class PlayerActions(
     val onSaveTrack: () -> Unit,
     val onOpenQueue: () -> Unit,
     val onOpenApp: () -> Unit,
+    val onPlayLocal: () -> Unit,
     val onDownload: () -> Unit,
 )
 
@@ -145,15 +148,15 @@ fun PlayerScreen(
     }
 }
 
-/** Shown before anything is queued: one big Play that starts the library. */
+/** Shown before anything is queued: one big Play that starts the library. With [externalOnly] other apps have to start first. */
 @Composable
-fun NothingPlaying(connectivity: Connectivity, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+fun NothingPlaying(connectivity: Connectivity, externalOnly: Boolean, onPlay: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = Dimens.Gutter)) {
         ConnectivityBadge(connectivity, Modifier.align(Alignment.TopEnd))
         EmptyState(stringResource(R.string.player_nothing)) {
-            PlayPauseButton(isPlaying = false, onClick = onPlay)
+            if (!externalOnly) PlayPauseButton(isPlaying = false, onClick = onPlay)
             Text(
-                stringResource(R.string.player_nothing_hint),
+                stringResource(if (externalOnly) R.string.player_external_hint else R.string.player_nothing_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -285,7 +288,12 @@ private fun SecondaryControls(state: NowPlayingUi, connectivity: Connectivity, a
                 stringResource(if (state.isSaved) R.string.action_track_saved else R.string.action_save_track),
                 actions.onSaveTrack,
             )
-            DbPillButton(DbIcons.OpenInNew, stringResource(R.string.action_open_app), actions.onOpenApp)
+            // Takes the place of "open app", which is of little use without a network.
+            if (state.suggestLocal) {
+                DbPillButton(DbIcons.SourceLocal, stringResource(R.string.action_play_offline), actions.onPlayLocal, highlighted = true)
+            } else {
+                DbPillButton(DbIcons.OpenInNew, stringResource(R.string.action_open_app), actions.onOpenApp)
+            }
         } else {
             DbIconButton(
                 icon = if (state.isFavorite) DbIcons.Favorite else DbIcons.FavoriteBorder,

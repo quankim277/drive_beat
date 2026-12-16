@@ -67,9 +67,9 @@
     <!-- Settings -->
     <string name="settings_playback">Playback</string>
     <string name="mode_smart">Smart</string>
-    <string name="mode_smart_desc">Prefers the active music app; falls back to offline music when the network drops</string>
+    <string name="mode_smart_desc">Prefers the active music app; offers offline music when the network drops</string>
     <string name="mode_offline">Offline only</string>
-    <string name="mode_offline_desc">Plays only music stored on the device</string>
+    <string name="mode_offline_desc">Shows and plays only music stored on the device</string>
     <string name="mode_external">External control</string>
     <string name="mode_external_desc">Only controls YouTube, Zing MP3… while they play</string>
     <string name="settings_autoplay">Autoplay on boot</string>
@@ -124,4 +124,6 @@
     <string name="saved_unlink">Unlink</string>
     <string name="saved_suggested">Suggested</string>
     <string name="saved_all_files">Other songs</string>
+    <string name="action_play_offline">Play offline music</string>
+    <string name="player_external_hint">Start music in YouTube or Zing MP3 and it will show up here</string>
 </resources>

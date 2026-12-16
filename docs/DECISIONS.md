@@ -82,7 +82,6 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Khi chuyển bài, YouTube báo STOPPED (~1,3 giây) rồi NONE (~0,7 giây hoặc hơn) trước khi phát bài mới. `TrackGap` giữ nguyên nguồn trong khoảng trống này, tối đa 10 giây; quá hạn mới coi là app đã ngừng.
 - `PlaybackCoordinator` + hàm thuần `SourceSelection.next`: nguồn vừa bắt đầu phát được hiển thị; khi dừng thì giữ nguồn phát gần nhất; chưa nguồn nào phát thì app đang tạm dừng đứng trước hàng chờ trên máy (theo lựa chọn của user).
   Coordinator không bao giờ tự phát hay tự dừng nguồn khác: audio focus đã lo việc đó. App ngoài bị đóng thì quay về hàng chờ, không tự phát.
-- Chế độ phát (Smart / Offline / External) vẫn chưa có tác dụng, để Phase 6.
 - **Lưu bài**: chỉ lưu chữ (tên, nghệ sĩ, nguồn, id/link nếu có). Trùng = cùng tên + nghệ sĩ, không phân biệt hoa thường và khoảng trắng, tính chung cho mọi app. Bấm lần nữa để bỏ lưu.
 - **Liên kết file** do user chọn; danh sách gợi ý theo số từ trùng trong tên. File tạm mất (rút USB) thì bài về "Chờ nguồn", có lại thì tự nối lại.
 - Room lên version 2 bằng auto-migration, không mất thư viện.
@@ -92,6 +91,13 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 ## 2026-12-16 — Mini player đóng khi chạm ra ngoài
 - Bỏ nút đóng (user chọn): chạm bất kỳ đâu ngoài thanh là thu về nút nổi, như bong bóng chat. Dùng `FLAG_WATCH_OUTSIDE_TOUCH` nên cú chạm vẫn tới app bên dưới. Vẫn tự thu gọn theo số giây trong Cài đặt.
 - Thanh hẹp lại còn 448dp (nhạc trên máy) / 500dp (app ngoài); tên bài rộng hơn trước.
+
+## 2026-12-16 — Phase 6: chế độ phát và mất mạng
+- Mọi quy tắc nằm trong `SourceSelection.next` (hàm thuần, unit test theo bảng §4 của DriveBeat.md). Mất mạng hay có mạng lại chỉ đổi thứ được hiển thị, không bao giờ tự phát hay tự dừng nhạc.
+- **Thông minh**: mất mạng khi app ngoài đang hiển thị thì giữ nguyên và hiện nút "Phát nhạc offline" (thay chỗ nút Mở ứng dụng; trên mini player thay nút Lưu). Không tự chuyển vì app ngoài thường còn phần đã tải sẵn: trên box, Zing vẫn phát tiếp khi không có mạng.
+  Chưa nguồn nào phát mà không có mạng thì hàng chờ trên máy đứng trước app đang tạm dừng.
+- **Chỉ offline**: bỏ qua mọi app khác (không dừng chúng). **Điều khiển ứng dụng khác**: bỏ qua hàng chờ trên máy, trừ khi user tự bấm phát một bài trong Thư viện; không tự phát khi khởi động.
+- Đổi chế độ có hiệu lực ngay và quên nguồn phát gần nhất.
 
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
