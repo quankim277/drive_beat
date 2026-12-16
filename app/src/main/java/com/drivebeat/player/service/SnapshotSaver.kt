@@ -1,5 +1,6 @@
 package com.drivebeat.player.service
 
+import androidx.media3.common.C
 import androidx.media3.common.Player
 import com.drivebeat.player.data.repository.PlaybackSnapshotStore
 import com.drivebeat.player.playback.local.toRepeatMode
@@ -66,10 +67,13 @@ internal class SnapshotSaver(
     }
 
     private fun savePosition() {
-        val trackId = player.currentMediaItem?.mediaId?.toLongOrNull() ?: return
-        val index = player.currentMediaItemIndex
-        // A finished queue should start its last track over instead of ending again at once.
-        val position = if (player.playbackState == Player.STATE_ENDED) 0 else player.currentPosition
+        // A finished queue starts over from its first track next time.
+        val ended = player.playbackState == Player.STATE_ENDED
+        val first = if (ended) player.currentTimeline.getFirstWindowIndex(player.shuffleModeEnabled) else C.INDEX_UNSET
+        val index = if (first != C.INDEX_UNSET) first else player.currentMediaItemIndex
+        if (index !in 0 until player.mediaItemCount) return
+        val trackId = player.getMediaItemAt(index).mediaId.toLongOrNull() ?: return
+        val position = if (ended) 0 else player.currentPosition
         scope.launch { store.savePosition(trackId, index, position) }
     }
 

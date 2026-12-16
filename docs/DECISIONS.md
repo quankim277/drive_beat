@@ -100,7 +100,7 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Đổi chế độ có hiệu lực ngay và quên nguồn phát gần nhất.
 - Đo trên box: YouTube đang phát, tắt Wi-Fi → nút hiện trong 5 s, YouTube phát tiếp phần đã tải; bấm nút → nhạc trên máy phát, YouTube dừng. Bật Wi-Fi lại, kể cả khi mạng chập chờn liên tục → nhạc trên máy không bị ngắt.
 - Wi-Fi của box có lúc tự ngắt sau vài giây khi nối hotspot điện thoại: log là `IpReachabilityMonitor ... LOST_PROVISIONING` với một địa chỉ IPv6. Do Android và hotspot, không phải DriveBeat.
-- Hạn chế: hàng chờ đã phát hết mà bấm "Phát nhạc offline" thì chỉ phát lại bài cuối rồi dừng.
+- Hàng chờ đã phát hết: nút Play và "Phát nhạc offline" phát lại từ bài đầu (Media3 mặc định chỉ lặp lại bài cuối).
 
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.

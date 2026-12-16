@@ -78,10 +78,29 @@ class LocalPlaybackController(private val context: Context) {
     }
 
     /** Continues the current queue; with an empty one the service brings back the last queue or the library. */
-    fun resume() = withController { it.play() }
+    fun resume() = withController {
+        rewindFinishedQueue(it)
+        it.play()
+    }
 
     /** Also restarts a finished queue and retries after an error. */
-    fun togglePlay() = withController { Util.handlePlayPauseButtonAction(it) }
+    fun togglePlay() = withController {
+        // Rewinding makes a finished player count as playing again, so toggling after it would pause.
+        if (it.playbackState == Player.STATE_ENDED) {
+            rewindFinishedQueue(it)
+            it.play()
+        } else {
+            Util.handlePlayPauseButtonAction(it)
+        }
+    }
+
+    /** Once the whole queue has played, start over from its first track; Media3 alone would only repeat the last one. */
+    private fun rewindFinishedQueue(player: Player) {
+        if (player.playbackState != Player.STATE_ENDED) return
+        val first = player.currentTimeline.getFirstWindowIndex(player.shuffleModeEnabled)
+        if (first != C.INDEX_UNSET) player.seekToDefaultPosition(first)
+    }
+
     fun next() = withController { it.seekToNext() }
     /** Restarts the track first when it is more than a few seconds in. */
     fun previous() = withController { it.seekToPrevious() }
