@@ -118,6 +118,22 @@ Mỗi mục: ngày · quyết định · lý do. Ghi thêm khi có thay đổi.
 - Không viết log/crash riêng: Android đã giữ qua reboot, đọc bằng `tools/health.ps1`.
 - Chưa đo: thư viện 1.000+ bài (box đang có 11 bài).
 
+## 2026-12-16 — Đo: phát tiếp bài của app ngoài sau khi khởi động lại box
+Công cụ: `ResumeProbe` (bản debug). Chưa làm tính năng.
+
+| | YouTube ReVanced | Zing MP3 |
+|---|---|---|
+| Mã bài / link trong metadata | không có (chỉ tên, nghệ sĩ, thời lượng) | không có |
+| Sau reboot | chưa chạy, không có session | tiến trình chạy, không có session |
+| Phím Play gửi riêng cho app | đã gửi, không phát | bị chặn (receiver yêu cầu quyền riêng) |
+| Gọi qua MediaBrowserService | kết nối được, danh sách rỗng, `play()` → state lỗi | từ chối kết nối |
+| `MEDIA_PLAY_FROM_SEARCH` | chỉ mở trang chủ | chưa thử |
+| Mở app | trang chủ, không phát lại | tự phát lại bài cũ, từ đầu bài |
+| Link tìm kiếm `youtube.com/results?search_query=` | mở kết quả, phải chạm chọn video | — |
+
+→ Không có cách phát tiếp chạy ngầm cho cả hai. Khả thi: nhớ bài và vị trí, mở app (YouTube: trang kết quả tìm kiếm), khi session đúng tên bài xuất hiện thì tua tới vị trí đã nhớ.
+Zing bị `force-stop` sẽ tự khởi động lại và có thể tự phát: khi test nên pause, đừng force-stop.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.
