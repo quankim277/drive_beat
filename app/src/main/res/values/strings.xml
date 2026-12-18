@@ -105,6 +105,7 @@
     <string name="playlist_add">Thêm vào playlist</string>
     <string name="playlist_play">Phát tất cả</string>
     <string name="playlist_remove_track">Bỏ khỏi playlist</string>
+    <string name="playlist_from_drive">%1$s · Từ Google Drive</string>
     <string name="playlist_delete">Xóa playlist</string>
     <string name="playlist_delete_message">Xóa “%1$s”? Các bài hát vẫn còn trong thư viện.</string>
     <string name="saved_empty">Chưa có bài nào được lưu từ ứng dụng khác</string>

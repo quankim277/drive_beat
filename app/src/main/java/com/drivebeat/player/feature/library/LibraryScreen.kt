@@ -86,7 +86,7 @@ fun LibraryScreen(
                 canPlay = ui.tracks.isNotEmpty(),
                 onBack = viewModel::closePlaylist,
                 onPlay = { onPlay(ui.tracks, 0) },
-                onDelete = { deleting = open },
+                onDelete = { deleting = open }.takeUnless { open.fromDrive },
             )
         } else {
             SearchRow(ui.query, viewModel::search, onImport)
@@ -119,7 +119,7 @@ fun LibraryScreen(
             LazyColumn(Modifier.fillMaxSize()) {
                 itemsIndexed(ui.tracks, key = { _, t -> t.id }) { index, track ->
                     TrackRow(track, isCurrent = track.id == currentTrackId, onClick = { onPlay(ui.tracks, index) }) {
-                        if (open != null) {
+                        if (open != null && !open.fromDrive) {
                             DbIconButton(
                                 DbIcons.Close, stringResource(R.string.playlist_remove_track),
                                 { viewModel.removeFromPlaylist(open.id, track.id) }, size = Dimens.TouchMin, iconSize = 22.dp,
@@ -139,7 +139,7 @@ fun LibraryScreen(
     addingTrack?.let { track ->
         AddToPlaylistDialog(
             track = track,
-            playlists = ui.playlists,
+            playlists = ui.playlists.filterNot { it.fromDrive },
             onAdd = { viewModel.addToPlaylist(it.id, track.id); addingTrack = null },
             onCreate = { name -> viewModel.createPlaylist(name, track.id); addingTrack = null },
             onDismiss = { addingTrack = null },
@@ -208,7 +208,7 @@ internal fun SearchField(query: String, onQuery: (String) -> Unit, modifier: Mod
 }
 
 @Composable
-private fun PlaylistHeader(playlist: Playlist, canPlay: Boolean, onBack: () -> Unit, onPlay: () -> Unit, onDelete: () -> Unit) {
+private fun PlaylistHeader(playlist: Playlist, canPlay: Boolean, onBack: () -> Unit, onPlay: () -> Unit, onDelete: (() -> Unit)?) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.GapSmall),
         verticalAlignment = Alignment.CenterVertically,
@@ -217,10 +217,11 @@ private fun PlaylistHeader(playlist: Playlist, canPlay: Boolean, onBack: () -> U
         DbIconButton(DbIcons.ArrowBack, stringResource(R.string.action_back), onBack)
         Column(Modifier.weight(1f)) {
             Text(playlist.name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            SongCount(playlist.trackCount)
+            SongCount(playlist)
         }
         if (canPlay) DbPillButton(DbIcons.Play, stringResource(R.string.playlist_play), onPlay)
-        DbIconButton(DbIcons.Delete, stringResource(R.string.playlist_delete), onDelete)
+        // A Drive playlist changes on the computer; deleting it here would undo nothing.
+        if (onDelete != null) DbIconButton(DbIcons.Delete, stringResource(R.string.playlist_delete), onDelete)
     }
 }
 
@@ -301,17 +302,26 @@ private fun PlaylistRow(playlist: Playlist, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.Gap),
     ) {
-        Artwork(playlist.name.hashCode(), Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall, icon = DbIcons.QueueMusic)
+        Artwork(
+            playlist.name.hashCode(), Modifier.size(Dimens.ListArt), corner = Dimens.CornerSmall,
+            icon = if (playlist.fromDrive) DbIcons.Cloud else DbIcons.QueueMusic,
+        )
         Column(Modifier.weight(1f)) {
             Text(playlist.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            SongCount(playlist.trackCount)
+            SongCount(playlist)
         }
     }
 }
 
+/** Song count, and where a Drive playlist comes from: shown in words, not only by its icon. */
 @Composable
-private fun SongCount(count: Int) = Text(
-    pluralStringResource(R.plurals.song_count, count, count),
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)
+private fun SongCount(playlist: Playlist) {
+    val count = pluralStringResource(R.plurals.song_count, playlist.trackCount, playlist.trackCount)
+    Text(
+        if (playlist.fromDrive) stringResource(R.string.playlist_from_drive, count) else count,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}

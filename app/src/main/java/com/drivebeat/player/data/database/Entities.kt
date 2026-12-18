@@ -5,7 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-enum class TrackOrigin { MEDIA_STORE, FOLDER }
+enum class TrackOrigin { MEDIA_STORE, FOLDER, DRIVE }
 
 /**
  * One playable local file. Rows are never deleted when a file disappears (USB unplugged, SD removed):
@@ -27,10 +27,12 @@ data class TrackEntity(
     val favorite: Boolean = false,
 )
 
-@Entity(tableName = "playlist")
+@Entity(tableName = "playlist", indices = [Index("driveFolderId", unique = true)])
 data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
+    /** Set for a playlist mirrored from a Drive folder: the sync owns it and it is read-only here. */
+    val driveFolderId: String? = null,
 )
 
 @Entity(
@@ -44,4 +46,4 @@ data class PlaylistEntity(
 )
 data class PlaylistTrackEntity(val playlistId: Long, val trackId: Long, val position: Int)
 
-data class PlaylistWithCount(val id: Long, val name: String, val trackCount: Int)
+data class PlaylistWithCount(val id: Long, val name: String, val trackCount: Int, val driveFolderId: String?)

@@ -1,6 +1,6 @@
 # Phase 7 — Đồng bộ nhạc từ Google Drive
 
-Trạng thái: user duyệt 2026-12-17. 7a có code và unit test, chưa chạy với Drive thật trên box.
+Trạng thái: user duyệt 2026-12-17. 7a và 7b có code và unit test, chưa chạy với Drive thật trên box.
 
 ## Mục tiêu
 User sắp xếp nhạc trong một thư mục trên máy tính, Drive for Desktop đẩy lên Google Drive, DriveBeat tự tải về khi có mạng và phát offline. Không cần app thứ ba trên box.
@@ -54,7 +54,7 @@ Phần so sánh danh sách (tải / cập nhật / xóa / bỏ qua) là hàm thu
 | Bước | Nội dung | Tiêu chí chấp nhận |
 |---|---|---|
 | 7a | Kết nối, đọc danh sách, tải và kiểm tra file | Tải đúng MD5 từ thư mục thật; unit test phần so sánh và JWT — code `data/drive/`, thử bằng `tools/drive-probe.ps1` (bản debug) |
-| 7b | Thư viện và playlist theo thư mục | Thêm, đổi tên, chuyển, xóa trên máy tính đều phản ánh đúng; migration giữ dữ liệu cũ |
+| 7b | Thư viện và playlist theo thư mục | Thêm, đổi tên, chuyển, xóa trên máy tính đều phản ánh đúng; migration giữ dữ liệu cũ — code xong 2026-12-18, chưa thử trên box |
 | 7c | Giao diện và tự đồng bộ | Vừa màn hình 800×480; tự chạy khi có mạng |
 | 7d | Thử trên box, bản release | Rút điện giữa lúc tải, tắt mạng giữa chừng, phát khi tắt Wi-Fi, RAM và độ mượt khi vừa tải vừa phát |
 
@@ -81,4 +81,5 @@ Chưa có màn hình, điều khiển từ laptop. Kết quả hiện trong term
 .\tools\drive-probe.ps1 sync      # chạy lại: không tải gì thêm
 .\tools\drive-probe.ps1 status
 ```
+Sau `sync`, mở tab Thư viện: bài và playlist từ Drive hiện ra (icon đám mây, dòng "Từ Google Drive").
 Cần thử: đổi tên / chuyển / xóa một bài trên máy tính rồi `sync`; tắt Wi-Fi giữa lúc tải rồi `sync` lại (tải tiếp phần dở); `reset` xóa khóa và toàn bộ nhạc đã tải.

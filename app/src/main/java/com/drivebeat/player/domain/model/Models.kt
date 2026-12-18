@@ -35,7 +35,8 @@ data class Download(
     val error: String? = null,
 )
 
-data class Playlist(val id: Long, val name: String, val trackCount: Int)
+/** [fromDrive]: mirrors a Google Drive folder; the sync keeps it up to date, so it is not edited in the app. */
+data class Playlist(val id: Long, val name: String, val trackCount: Int, val fromDrive: Boolean = false)
 
 enum class PlaybackMode { SMART, OFFLINE_ONLY, EXTERNAL_CONTROL }
 

@@ -101,6 +101,7 @@
     <string name="playlist_add">Add to playlist</string>
     <string name="playlist_play">Play all</string>
     <string name="playlist_remove_track">Remove from playlist</string>
+    <string name="playlist_from_drive">%1$s · From Google Drive</string>
     <string name="playlist_delete">Delete playlist</string>
     <string name="playlist_delete_message">Delete “%1$s”? The songs stay in your library.</string>
     <string name="saved_empty">No tracks saved from other apps yet</string>

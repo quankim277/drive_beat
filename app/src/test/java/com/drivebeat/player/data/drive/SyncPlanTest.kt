@@ -9,7 +9,8 @@ class SyncPlanTest {
     private fun remote(id: String, name: String = "$id.mp3", folder: String = "root", path: String = "", md5: String? = "m$id", size: Long = 100) =
         RemoteFile(id, name, folder, path, md5, size)
 
-    private fun local(r: RemoteFile) = DriveFileEntity(r.id, r.name, r.folderId, r.folderPath, r.md5, r.sizeBytes, localFileName(r))
+    private fun local(r: RemoteFile) =
+        DriveFileEntity(r.id, r.name, r.folderId, r.folderPath, r.md5, r.sizeBytes, localFileName(r), r.name, null, null, 1000)
 
     @Test fun `first sync downloads everything in folder then name order`() {
         val plan = planSync(

@@ -18,6 +18,11 @@ data class DriveFileEntity(
     val sizeBytes: Long,
     /** File name inside the sync folder. */
     val localName: String,
+    /** Tags read once, right after the download was checked. */
+    val title: String,
+    val artist: String?,
+    val album: String?,
+    val durationMs: Long,
 )
 
 @Dao

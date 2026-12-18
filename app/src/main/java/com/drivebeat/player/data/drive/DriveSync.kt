@@ -1,12 +1,15 @@
 package com.drivebeat.player.data.drive
 
 import android.content.Context
-import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.StatFs
+import com.drivebeat.player.data.database.TrackOrigin
+import com.drivebeat.player.data.source.AudioTagReader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,11 +48,14 @@ class DriveSync(
     context: Context,
     private val config: DriveConfig,
     private val dao: DriveFileDao,
+    private val tags: AudioTagReader,
     private val scope: CoroutineScope,
     /** True for a file that is playing now: it is not deleted until a later run. */
-    private val isInUse: (File) -> Boolean = { false },
+    private val isInUse: suspend (File) -> Boolean = { false },
+    /** Called after a run that changed the downloaded files, e.g. to refresh the library. */
+    private val onChanged: suspend () -> Unit = {},
 ) {
-    val dir = File(context.filesDir, "drive")
+    val dir = driveDir(context)
     private val lock = Mutex()
     private var job: Job? = null
     private val _status = MutableStateFlow(SyncStatus())
@@ -68,14 +74,18 @@ class DriveSync(
         job?.cancel()
     }
 
-    fun file(row: DriveFileEntity) = File(dir, row.localName)
+    fun localFile(row: DriveFileEntity) = File(dir, row.localName)
 
     suspend fun run(): SyncResult = lock.withLock {
         withContext(Dispatchers.IO) {
             _status.update { it.copy(running = true, doneFiles = 0, totalFiles = 0, doneBytes = 0, totalBytes = 0) }
             val counts = Counts()
             val result = try {
-                sync(counts)
+                try {
+                    sync(counts)
+                } finally {
+                    if (counts.changed) withContext(NonCancellable) { onChanged() }
+                }
                 counts.result(if (counts.remoteEmpty) DriveError.REMOTE_EMPTY else null)
             } catch (e: CancellationException) {
                 _status.update { it.copy(running = false) }
@@ -95,10 +105,11 @@ class DriveSync(
     suspend fun removeAll() = lock.withLock {
         withContext(Dispatchers.IO) {
             for (row in dao.all()) {
-                file(row).delete()
+                localFile(row).delete()
                 dao.delete(row.driveId)
             }
             dir.listFiles()?.forEach { it.delete() }
+            onChanged()
         }
     }
 
@@ -109,8 +120,9 @@ class DriveSync(
         val client = DriveClient(key)
         val remote = client.listAudio(folder.id)
         // A record without its file (restored backup, file removed by hand) must be downloaded again.
-        val (present, missing) = dao.all().partition { file(it).isFile }
+        val (present, missing) = dao.all().partition { localFile(it).isFile }
         missing.forEach { dao.delete(it.driveId) }
+        if (missing.isNotEmpty()) counts.changed = true
         val plan = planSync(remote, present)
         counts.remoteEmpty = plan.remoteLooksEmpty
 
@@ -121,7 +133,7 @@ class DriveSync(
             counts.moved++
         }
         for (row in plan.delete) {
-            val f = file(row)
+            val f = localFile(row)
             if (isInUse(f)) continue
             f.delete()
             dao.delete(row.driveId)
@@ -159,10 +171,9 @@ class DriveSync(
                 _status.update { it.copy(doneBytes = before + bytes) }
             }
         }
-        val valid = part.length() == file.sizeBytes &&
-            (file.md5 == null || md5(part).equals(file.md5, ignoreCase = true)) &&
-            decodes(part)
-        if (!valid) {
+        val valid = part.length() == file.sizeBytes && (file.md5 == null || md5(part).equals(file.md5, ignoreCase = true))
+        val track = if (valid) tags.read(Uri.fromFile(part), file.name, file.sizeBytes, TrackOrigin.DRIVE) else null
+        if (track == null) {
             part.delete()
             throw DriveException(DriveError.BAD_FILE)
         }
@@ -173,10 +184,11 @@ class DriveSync(
             DriveFileEntity(
                 driveId = file.id, name = file.name, folderId = file.folderId, folderPath = file.folderPath,
                 md5 = file.md5, sizeBytes = file.sizeBytes, localName = target.name,
+                title = track.title, artist = track.artist, album = track.album, durationMs = track.durationMs,
             ),
         )
         // New content can come with a new extension: drop the old copy, unless it is playing.
-        previous?.let(::file)?.takeIf { it != target && !isInUse(it) }?.delete()
+        previous?.let(::localFile)?.takeIf { it != target && !isInUse(it) }?.delete()
     }
 
     private fun partName(file: RemoteFile) = file.id + PART
@@ -194,22 +206,14 @@ class DriveSync(
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private fun decodes(file: File): Boolean = runCatching {
-        val retriever = MediaMetadataRetriever()
-        try {
-            retriever.setDataSource(file.path)
-            (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0) > 0
-        } finally {
-            retriever.release()
-        }
-    }.getOrDefault(false)
-
     private class Counts {
         var downloaded = 0
         var moved = 0
         var deleted = 0
         var failed = 0
         var remoteEmpty = false
+        var changed = false
+            get() = field || downloaded + moved + deleted > 0
         fun result(error: DriveError?) =
             SyncResult(System.currentTimeMillis(), downloaded, moved, deleted, failed, error)
     }
@@ -220,3 +224,6 @@ class DriveSync(
         const val PROGRESS_STEP = 256L * 1024
     }
 }
+
+/** Where synced music is stored; excluded from Android backup by the backup rules in res/xml. */
+fun driveDir(context: Context) = File(context.filesDir, "drive")

@@ -147,6 +147,13 @@ Zing bị `force-stop` sẽ tự khởi động lại và có thể tự phát: 
 - Khóa nằm trong `no_backup/`; nhạc trong `files/drive/` (loại khỏi bản sao lưu), tên file là id Drive. Room 2 → 3 thêm bảng `drive_file`.
 - Chi tiết và các bước: `docs/PHASE7-DRIVE-SYNC.md`.
 
+## 2026-12-18 — Phase 7b: nhạc Drive trong Thư viện
+- Tag (tên bài, ca sĩ, album, thời lượng) đọc một lần ngay sau khi tải và lưu trong `drive_file`; quét Thư viện chỉ đọc cơ sở dữ liệu, không mở lại file.
+- Mỗi thư mục con có nhạc là một playlist, xếp theo tên file và so số theo giá trị; thư mục lồng nhau tên "Cha / Con". Nhạc ở thư mục gốc chỉ có trong tab Bài hát.
+- Playlist từ Drive chỉ đọc trong app (không xóa, không thêm/bỏ bài): sửa trên máy tính. Có icon đám mây và dòng "Từ Google Drive".
+- Bài đã có trong Thư viện từ nguồn khác (cùng tên file và dung lượng) không thêm lần nữa; playlist dùng luôn bản đó, giữ yêu thích.
+- Room 3 sửa thẳng (chưa từng cài lên box): thêm cột tag vào `drive_file`, cột `driveFolderId` cho `playlist`.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.
