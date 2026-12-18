@@ -36,7 +36,6 @@
     <string name="action_queue">Danh sách chờ</string>
     <string name="action_open_app">Mở ứng dụng</string>
     <string name="action_import">Nhập nhạc</string>
-    <string name="action_retry">Thử lại</string>
     <string name="action_cancel">Hủy</string>
     <string name="action_delete">Xóa</string>
     <string name="action_link_file">Liên kết file</string>
@@ -59,12 +58,7 @@
     <string name="saved_status_awaiting">Chờ nguồn</string>
 
     <!-- Downloads -->
-    <string name="downloads_title">Hàng đợi tải về</string>
     <string name="downloads_free">Còn trống %1$s</string>
-    <string name="dl_pending">Đang chờ</string>
-    <string name="dl_downloading">Đang tải %1$d%%</string>
-    <string name="dl_completed">Hoàn tất · có sẵn offline</string>
-    <string name="dl_failed">Lỗi: %1$s</string>
 
     <!-- Settings -->
     <string name="settings_playback">Phát nhạc</string>
@@ -109,7 +103,6 @@
     <string name="playlist_delete">Xóa playlist</string>
     <string name="playlist_delete_message">Xóa “%1$s”? Các bài hát vẫn còn trong thư viện.</string>
     <string name="saved_empty">Chưa có bài nào được lưu từ ứng dụng khác</string>
-    <string name="downloads_empty">Chưa có bài nào được tải về</string>
     <string name="overlay_expand">Mở mini player</string>
     <string name="overlay_open_app">Mở DriveBeat</string>
     <string name="overlay_notification">Nút nổi đang bật</string>
@@ -132,4 +125,55 @@
     <string name="action_play_offline">Phát nhạc offline</string>
     <string name="player_external_hint">Mở YouTube hoặc Zing MP3 rồi phát nhạc, DriveBeat sẽ hiện ở đây</string>
     <string name="resume_offer">Nghe tiếp: %1$s</string>
+    <!-- Google Drive sync -->
+    <string name="drive_title">Nhạc từ Google Drive</string>
+    <string name="drive_intro">Đặt nhạc vào một thư mục trên Google Drive, DriveBeat tự tải về để nghe offline. Mỗi thư mục con là một playlist.</string>
+    <string name="drive_key_hint">Cần file khóa JSON của service account (hướng dẫn: docs/PHASE7-DRIVE-SYNC.md). Chép file vào box, ví dụ thư mục Download, rồi chọn nó.</string>
+    <string name="drive_pick_key">Chọn file khóa</string>
+    <string name="drive_key_error">File này không phải khóa service account.</string>
+    <string name="drive_choose_folder">Chọn thư mục nhạc</string>
+    <string name="drive_share_hint">Chia sẻ thư mục nhạc cho %1$s, quyền Người xem.</string>
+    <string name="drive_delete_key_hint">Nhớ xóa file khóa đã chép vào box.</string>
+    <string name="drive_loading_folders">Đang lấy danh sách thư mục…</string>
+    <string name="drive_no_folders">Chưa thấy thư mục nào. Chia sẻ thư mục trên máy tính rồi bấm Tải lại.</string>
+    <string name="drive_change_folder_hint">Nhạc của thư mục cũ sẽ bị xóa ở lần đồng bộ sau.</string>
+    <string name="action_reload">Tải lại</string>
+    <string name="drive_change_folder">Đổi thư mục</string>
+    <string name="drive_disconnect">Ngắt kết nối</string>
+    <string name="drive_disconnect_title">Ngắt kết nối Google Drive?</string>
+    <string name="drive_disconnect_message">Box sẽ quên file khóa. Nhạc đã tải vẫn phát được nếu bạn giữ lại.</string>
+    <string name="drive_keep_music">Giữ nhạc</string>
+    <string name="drive_remove_music">Xóa nhạc đã tải</string>
+    <string name="drive_sync_now">Đồng bộ ngay</string>
+    <string name="drive_stop">Dừng</string>
+    <string name="drive_state_running">Đang đồng bộ</string>
+    <string name="drive_state_offline">Không có mạng</string>
+    <string name="drive_state_confirm">Chờ xác nhận</string>
+    <string name="drive_state_error">Có lỗi</string>
+    <string name="drive_state_ok">Đã đồng bộ</string>
+    <string name="drive_state_never">Chưa đồng bộ</string>
+    <string name="drive_checking">Đang kiểm tra thư mục trên Drive…</string>
+    <string name="drive_progress">Bài %1$d/%2$d · %3$s / %4$s</string>
+    <string name="drive_last">Lần cuối %1$s · tải %2$d, xóa %3$d</string>
+    <string name="drive_confirm">Cần tải %1$s. Nếu đang dùng 4G, nên chờ có Wi-Fi.</string>
+    <string name="drive_confirm_action">Tải ngay</string>
+    <string name="drive_offline_hint">Sẽ tự đồng bộ khi có mạng.</string>
+    <string name="drive_auto_title">Tự đồng bộ khi có mạng</string>
+    <string name="drive_auto_off">Tắt</string>
+    <string name="drive_auto_unmetered">Mạng không giới hạn</string>
+    <string name="drive_auto_always">Mọi mạng</string>
+    <string name="drive_auto_hint">Kiểm tra Drive 30 phút một lần. Hotspot điện thoại thường được tính là mạng không giới hạn.</string>
+    <string name="drive_account">Tài khoản: %1$s</string>
+    <string name="drive_err_not_set_up">Chưa kết nối Google Drive.</string>
+    <string name="drive_err_bad_key">File khóa đã lưu không đọc được. Hãy ngắt kết nối và chọn lại.</string>
+    <string name="drive_err_auth">Google từ chối truy cập. Kiểm tra file khóa và quyền chia sẻ thư mục.</string>
+    <string name="drive_err_folder_gone">Không thấy thư mục: có thể đã bị xóa hoặc bỏ chia sẻ.</string>
+    <string name="drive_err_network">Mất mạng giữa chừng. Lần sau sẽ tải tiếp phần còn dở.</string>
+    <string name="drive_err_http">Google Drive báo lỗi. Sẽ thử lại sau.</string>
+    <string name="drive_err_no_space">Bộ nhớ box sắp đầy: cần chừa ít nhất 1 GB.</string>
+    <string name="drive_err_bad_file">Có file không đọc được như nhạc.</string>
+    <string name="drive_err_remote_empty">Thư mục trên Drive đang trống: giữ nguyên nhạc đã tải.</string>
+    <plurals name="drive_failed_files">
+        <item quantity="other">%1$d bài chưa tải được, sẽ thử lại lần sau</item>
+    </plurals>
 </resources>

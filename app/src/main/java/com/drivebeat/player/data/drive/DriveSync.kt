@@ -29,6 +29,8 @@ data class SyncResult(
     val failed: Int,
     /** Why the run stopped early, or a warning such as [DriveError.REMOTE_EMPTY]; null when all went well. */
     val error: DriveError?,
+    /** Bytes still to download, e.g. waiting for confirmation or after losing the network. */
+    val pendingBytes: Long = 0,
 )
 
 data class SyncStatus(
@@ -61,11 +63,18 @@ class DriveSync(
     private val _status = MutableStateFlow(SyncStatus())
     val status: StateFlow<SyncStatus> = _status.asStateFlow()
 
-    /** Starts a run unless one is going. Returns false when one already was. */
+    init {
+        scope.launch { config.lastResult()?.let { last -> _status.update { if (it.last == null) it.copy(last = last) else it } } }
+    }
+
+    /**
+     * Starts a run unless one is going; returns false when one already was. Without [confirmLarge]
+     * a run that has more than [LARGE_SYNC_BYTES] to download stops with [DriveError.NEEDS_CONFIRM].
+     */
     @Synchronized
-    fun start(): Boolean {
+    fun start(confirmLarge: Boolean = false): Boolean {
         if (job?.isActive == true) return false
-        job = scope.launch { run() }
+        job = scope.launch { run(confirmLarge) }
         return true
     }
 
@@ -74,15 +83,18 @@ class DriveSync(
         job?.cancel()
     }
 
+    /** After choosing another folder: the last result was about the old one. */
+    fun forgetLast() = _status.update { it.copy(last = null) }
+
     fun localFile(row: DriveFileEntity) = File(dir, row.localName)
 
-    suspend fun run(): SyncResult = lock.withLock {
+    suspend fun run(confirmLarge: Boolean = false): SyncResult = lock.withLock {
         withContext(Dispatchers.IO) {
             _status.update { it.copy(running = true, doneFiles = 0, totalFiles = 0, doneBytes = 0, totalBytes = 0) }
             val counts = Counts()
             val result = try {
                 try {
-                    sync(counts)
+                    sync(counts, confirmLarge)
                 } finally {
                     if (counts.changed) withContext(NonCancellable) { onChanged() }
                 }
@@ -97,6 +109,7 @@ class DriveSync(
                 counts.result(DriveError.HTTP)
             }
             _status.update { it.copy(running = false, last = result) }
+            config.saveResult(result)
             result
         }
     }
@@ -113,7 +126,7 @@ class DriveSync(
         }
     }
 
-    private suspend fun sync(counts: Counts) {
+    private suspend fun sync(counts: Counts, confirmLarge: Boolean) {
         val key = config.loadKey() ?: throw DriveException(DriveError.NOT_SET_UP)
         val folder = config.currentFolder() ?: throw DriveException(DriveError.NOT_SET_UP)
         dir.mkdirs()
@@ -143,12 +156,15 @@ class DriveSync(
         val wanted = plan.download.mapTo(HashSet()) { partName(it) }
         dir.listFiles { f -> f.name.endsWith(PART) && f.name !in wanted }?.forEach { it.delete() }
 
+        counts.pendingBytes = plan.downloadBytes
+        if (plan.downloadBytes > LARGE_SYNC_BYTES && !confirmLarge) throw DriveException(DriveError.NEEDS_CONFIRM)
         _status.update { it.copy(totalFiles = plan.download.size, totalBytes = plan.downloadBytes) }
         var doneBytes = 0L
         for (file in plan.download) {
             try {
                 fetch(client, file, doneBytes, stored[file.id])
                 counts.downloaded++
+                counts.pendingBytes -= file.sizeBytes
             } catch (e: DriveException) {
                 // Without network or space the other files would fail the same way.
                 if (e.error == DriveError.NETWORK || e.error == DriveError.NO_SPACE) throw e
@@ -212,10 +228,11 @@ class DriveSync(
         var deleted = 0
         var failed = 0
         var remoteEmpty = false
+        var pendingBytes = 0L
         var changed = false
             get() = field || downloaded + moved + deleted > 0
         fun result(error: DriveError?) =
-            SyncResult(System.currentTimeMillis(), downloaded, moved, deleted, failed, error)
+            SyncResult(System.currentTimeMillis(), downloaded, moved, deleted, failed, error, pendingBytes.coerceAtLeast(0))
     }
 
     private companion object {

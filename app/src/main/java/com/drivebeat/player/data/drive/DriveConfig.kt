@@ -2,7 +2,11 @@ package com.drivebeat.player.data.drive
 
 import android.content.Context
 import android.net.Uri
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +17,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 private val Context.driveStore by preferencesDataStore("drive")
+
+/** When the app syncs on its own. Phone hotspots often count as unmetered, so ALWAYS is the default. */
+enum class DriveAutoMode { OFF, UNMETERED, ALWAYS }
 
 /**
  * Where the service-account key and the chosen folder are kept. The key lives in no_backup, so
@@ -29,6 +36,41 @@ class DriveConfig(private val context: Context) {
     }
 
     suspend fun currentFolder(): DriveFolder? = folder.first()
+
+    val autoMode: Flow<DriveAutoMode> = store.data.map { p ->
+        DriveAutoMode.entries.find { it.name == p[AUTO_MODE] } ?: DriveAutoMode.ALWAYS
+    }
+
+    suspend fun setAutoMode(mode: DriveAutoMode) { store.edit { it[AUTO_MODE] = mode.name } }
+
+    suspend fun lastResult(): SyncResult? = store.data.first().let { p ->
+        val at = p[LAST_AT] ?: return null
+        SyncResult(
+            finishedAtMs = at,
+            downloaded = p[LAST_DOWNLOADED] ?: 0,
+            moved = p[LAST_MOVED] ?: 0,
+            deleted = p[LAST_DELETED] ?: 0,
+            failed = p[LAST_FAILED] ?: 0,
+            error = DriveError.entries.find { it.name == p[LAST_ERROR] },
+            pendingBytes = p[LAST_PENDING] ?: 0,
+        )
+    }
+
+    suspend fun saveResult(r: SyncResult) {
+        store.edit {
+            it[LAST_AT] = r.finishedAtMs
+            it[LAST_DOWNLOADED] = r.downloaded
+            it[LAST_MOVED] = r.moved
+            it[LAST_DELETED] = r.deleted
+            it[LAST_FAILED] = r.failed
+            it.setOrRemove(LAST_ERROR, r.error?.name)
+            it[LAST_PENDING] = r.pendingBytes
+        }
+    }
+
+    private fun <T> MutablePreferences.setOrRemove(key: Preferences.Key<T>, value: T?) {
+        if (value == null) remove(key) else set(key, value)
+    }
 
     fun hasKey(): Boolean = keyFile.exists()
 
@@ -54,6 +96,7 @@ class DriveConfig(private val context: Context) {
 
     suspend fun setFolder(folder: DriveFolder) {
         store.edit {
+            if (it[FOLDER_ID] != folder.id) for (key in LAST_KEYS) it.remove(key)
             it[FOLDER_ID] = folder.id
             it[FOLDER_NAME] = folder.name
         }
@@ -68,5 +111,15 @@ class DriveConfig(private val context: Context) {
     private companion object {
         val FOLDER_ID = stringPreferencesKey("folder_id")
         val FOLDER_NAME = stringPreferencesKey("folder_name")
+        val AUTO_MODE = stringPreferencesKey("auto_mode")
+        val LAST_AT = longPreferencesKey("last_at")
+        val LAST_DOWNLOADED = intPreferencesKey("last_downloaded")
+        val LAST_MOVED = intPreferencesKey("last_moved")
+        val LAST_DELETED = intPreferencesKey("last_deleted")
+        val LAST_FAILED = intPreferencesKey("last_failed")
+        val LAST_ERROR = stringPreferencesKey("last_error")
+        val LAST_PENDING = longPreferencesKey("last_pending")
+        val LAST_KEYS: List<Preferences.Key<*>> =
+            listOf(LAST_AT, LAST_DOWNLOADED, LAST_MOVED, LAST_DELETED, LAST_FAILED, LAST_ERROR, LAST_PENDING)
     }
 }

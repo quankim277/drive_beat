@@ -5,6 +5,7 @@ import android.net.Uri
 import com.drivebeat.player.core.network.ConnectivityMonitor
 import com.drivebeat.player.core.permissions.AudioPermission
 import com.drivebeat.player.data.database.DriveBeatDatabase
+import com.drivebeat.player.data.drive.DriveAutoSync
 import com.drivebeat.player.data.drive.DriveConfig
 import com.drivebeat.player.data.drive.DriveSync
 import com.drivebeat.player.data.drive.driveDir
@@ -71,4 +72,9 @@ class AppContainer(context: Context) {
 
     /** True while DriveBeat itself is on screen; the floating bubble is hidden then. */
     val appVisible = MutableStateFlow(false)
+
+    init {
+        // Lives as long as the process; the floating bubble keeps the process alive in the car.
+        DriveAutoSync(context, driveConfig, driveSync, connectivity.state, MainScope()).start()
+    }
 }

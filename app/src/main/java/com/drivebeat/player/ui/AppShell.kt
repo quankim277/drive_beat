@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drivebeat.player.R
 import com.drivebeat.player.domain.model.PlaybackMode
 import com.drivebeat.player.feature.downloads.DownloadsScreen
+import com.drivebeat.player.feature.downloads.DriveViewModel
 import com.drivebeat.player.feature.library.LibraryScreen
 import com.drivebeat.player.feature.library.LibraryViewModel
 import com.drivebeat.player.feature.player.MiniPlayerBar
@@ -78,6 +79,7 @@ fun AppShell(
     library: LibraryViewModel,
     saved: SavedViewModel,
     settings: SettingsViewModel,
+    drive: DriveViewModel,
     language: String,
     onLanguage: (String) -> Unit,
 ) {
@@ -141,7 +143,7 @@ fun AppShell(
                         }
                         Destination.LIBRARY -> LibraryScreen(library, queue.current?.trackId, player::play)
                         Destination.SAVED -> SavedScreen(saved, player::play)
-                        Destination.DOWNLOADS -> DownloadsScreen(emptyList())
+                        Destination.DOWNLOADS -> DownloadsScreen(drive)
                         Destination.SETTINGS -> SettingsScreen(settings, language, onLanguage)
                     }
                 }

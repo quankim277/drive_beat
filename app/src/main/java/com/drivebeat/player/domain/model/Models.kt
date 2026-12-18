@@ -1,6 +1,6 @@
 package com.drivebeat.player.domain.model
 
-/** Domain models (DriveBeat.md §6). Downloads get persistence in phase 7. */
+/** Domain models (DriveBeat.md §6). */
 
 /** Size of the floating bubble; the opened mini player is the same for both. */
 enum class BubbleSize { SMALL, LARGE }
@@ -23,17 +23,6 @@ data class Track(
 ) {
     val isOfflineReady: Boolean get() = localUri != null
 }
-
-enum class DownloadStatus { PENDING, DOWNLOADING, COMPLETED, FAILED }
-
-data class Download(
-    val id: Long,
-    val title: String,
-    val artist: String,
-    val status: DownloadStatus,
-    val progress: Float = 0f,
-    val error: String? = null,
-)
 
 /** [fromDrive]: mirrors a Google Drive folder; the sync keeps it up to date, so it is not edited in the app. */
 data class Playlist(val id: Long, val name: String, val trackCount: Int, val fromDrive: Boolean = false)

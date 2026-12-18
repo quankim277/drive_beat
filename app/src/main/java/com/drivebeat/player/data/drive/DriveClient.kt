@@ -31,7 +31,14 @@ class ServiceAccountKey(val clientEmail: String, val privateKey: PrivateKey, val
     }
 }
 
-enum class DriveError { NOT_SET_UP, BAD_KEY, AUTH, FOLDER_GONE, NETWORK, HTTP, NO_SPACE, BAD_FILE, REMOTE_EMPTY }
+enum class DriveError {
+    NOT_SET_UP, BAD_KEY, AUTH, FOLDER_GONE, NETWORK, HTTP, NO_SPACE, BAD_FILE, REMOTE_EMPTY,
+    /** More than [LARGE_SYNC_BYTES] to download: waits for the user to confirm. */
+    NEEDS_CONFIRM,
+}
+
+/** A sync that would download more than this asks first: it may run over mobile data. */
+const val LARGE_SYNC_BYTES = 500L * 1024 * 1024
 
 class DriveException(val error: DriveError, val httpCode: Int = 0, cause: Throwable? = null) :
     IOException("$error${if (httpCode != 0) " ($httpCode)" else ""}", cause)

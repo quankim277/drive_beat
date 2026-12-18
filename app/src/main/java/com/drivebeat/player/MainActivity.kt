@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drivebeat.player.core.locale.AppLocale
+import com.drivebeat.player.feature.downloads.DriveViewModel
 import com.drivebeat.player.feature.library.LibraryViewModel
 import com.drivebeat.player.feature.overlay.OverlayService
 import com.drivebeat.player.feature.player.PlayerViewModel
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
                         library = viewModel { LibraryViewModel(container.library, container.audioPermission) },
                         saved = viewModel { SavedViewModel(container.savedTracks, container.library) },
                         settings = viewModel { SettingsViewModel(container.settings, container.externalSessions) },
+                        drive = viewModel { DriveViewModel(container.driveConfig, container.driveSync, container.connectivity.state) },
                         language = language,
                         onLanguage = { tag -> AppLocale.set(this, tag) },
                     )

@@ -1,6 +1,6 @@
 # Phase 7 — Đồng bộ nhạc từ Google Drive
 
-Trạng thái: user duyệt 2026-12-17. 7a và 7b có code và unit test, chưa chạy với Drive thật trên box.
+Trạng thái: user duyệt 2026-12-17. 7a, 7b, 7c có code và unit test, chưa chạy với Drive thật trên box.
 
 ## Mục tiêu
 User sắp xếp nhạc trong một thư mục trên máy tính, Drive for Desktop đẩy lên Google Drive, DriveBeat tự tải về khi có mạng và phát offline. Không cần app thứ ba trên box.
@@ -46,16 +46,19 @@ Phần so sánh danh sách (tải / cập nhật / xóa / bỏ qua) là hàm thu
 - Lần đồng bộ cần tải trên 500 MB thì chờ user bấm xác nhận.
 
 ## Giao diện
-- **Cài đặt**: kết nối Drive (chọn khóa, chọn thư mục), chế độ tự đồng bộ, ngắt kết nối.
-- **Tải xuống** (đang là màn hình trống): "Đồng bộ ngay", lần đồng bộ gần nhất, tiến độ, bài lỗi kèm nút thử lại, dung lượng trống.
-- **Thư viện**: playlist từ Drive có icon riêng, không sửa trên box vì lần đồng bộ sau sẽ ghi đè.
+- **Tải xuống** (gom mọi thứ về Drive vào một chỗ, thay cho kế hoạch đặt phần kết nối trong Cài đặt):
+  - Chưa kết nối: giới thiệu và nút "Chọn file khóa".
+  - Có khóa: hiện email service account cần chia sẻ, danh sách thư mục được chia sẻ, nút Tải lại.
+  - Đã kết nối: thẻ đồng bộ (trạng thái có chữ + icon, tiến độ, lần cuối, lỗi, "Đồng bộ ngay"/"Dừng", "Tải ngay" khi cần xác nhận, dung lượng trống), thẻ tự đồng bộ (Tắt / Mạng không giới hạn / Mọi mạng), thẻ kết nối (Đổi thư mục, Ngắt kết nối: giữ hoặc xóa nhạc đã tải).
+- **Thư viện**: playlist từ Drive có icon đám mây và dòng "Từ Google Drive", không sửa trên box vì lần đồng bộ sau sẽ ghi đè.
+- Tự đồng bộ: khi mạng ổn định 10 giây, sau đó 5 phút xét lại một lần; chạy khi lần trước đã cách 30 phút (hoặc đồng hồ box bị lùi). Lần cuối được lưu qua khởi động lại.
 
 ## Các bước (dừng sau mỗi bước để user review)
 | Bước | Nội dung | Tiêu chí chấp nhận |
 |---|---|---|
 | 7a | Kết nối, đọc danh sách, tải và kiểm tra file | Tải đúng MD5 từ thư mục thật; unit test phần so sánh và JWT — code `data/drive/`, thử bằng `tools/drive-probe.ps1` (bản debug) |
 | 7b | Thư viện và playlist theo thư mục | Thêm, đổi tên, chuyển, xóa trên máy tính đều phản ánh đúng; migration giữ dữ liệu cũ — code xong 2026-12-18, chưa thử trên box |
-| 7c | Giao diện và tự đồng bộ | Vừa màn hình 800×480; tự chạy khi có mạng |
+| 7c | Giao diện và tự đồng bộ | Vừa màn hình 800×480; tự chạy khi có mạng — code xong 2026-12-18, chưa xem trên box |
 | 7d | Thử trên box, bản release | Rút điện giữa lúc tải, tắt mạng giữa chừng, phát khi tắt Wi-Fi, RAM và độ mượt khi vừa tải vừa phát |
 
 ## Chưa biết
@@ -71,8 +74,15 @@ Dùng tài khoản Google cá nhân: tài khoản công ty có thể chặn tạ
 
 Nếu khóa bị lộ: xóa khóa trong mục Keys, hoặc bỏ chia sẻ thư mục.
 
-## Thử bước 7a trên box (bản debug)
-Chưa có màn hình, điều khiển từ laptop. Kết quả hiện trong terminal; tên thư mục và tên file chỉ được log ở bản debug.
+## Thử trên box
+Bằng màn hình (bản release hoặc debug):
+```powershell
+.\tools\deploy.ps1
+adb push <file khóa> /sdcard/Download/drivebeat-key.json
+```
+Mở tab Tải xuống → Chọn file khóa → chọn thư mục. Xong thì xóa bản sao: `adb shell rm /sdcard/Download/drivebeat-key.json`.
+
+Bằng script (chỉ bản debug), kết quả hiện trong terminal; tên thư mục và tên file chỉ được log ở bản debug:
 ```powershell
 .\tools\deploy.ps1 -DebugBuild
 .\tools\drive-probe.ps1 -Key <đường dẫn file khóa, ngoài repo>
