@@ -12,7 +12,7 @@ Trạng thái: ⬜ chưa bắt đầu · 🟡 đang làm · ✅ xong (đã verif
 | 4 | Overlay: bubble kéo thả, mini player, auto-collapse, bật/tắt, xử lý thiếu quyền | Không che bản đồ; từ chối quyền không crash | ✅ trên box (2026-12-15), thêm chọn cỡ nút nổi; chưa test trong xe |
 | 5 | External: Notification Access, điều khiển YouTube ReVanced & Zing, Save Track | Nút chỉ bật khi session hỗ trợ | ✅ trên box với YouTube ReVanced và Zing MP3 (2026-12-16); chưa test trong xe |
 | 6 | Smart mode, ConnectivityMonitor, offline fallback | Unit test bảng Smart playback + test rút mạng thật | ✅ trên box, gồm cả tắt/bật Wi-Fi giữa bài (2026-12-16); chưa test trong xe |
-| 7 | Online streaming/download từ nguồn được phép | File chỉ offline-ready khi decode được | ⏸️ tạm dừng (2026-12-16): chờ kết quả thử v1.0 trong xe. Không tải từ YouTube/Zing |
+| 7 | Đồng bộ nhạc của user từ Google Drive về box | File chỉ offline-ready khi decode được; chi tiết ở `docs/PHASE7-DRIVE-SYNC.md` | 🟡 mở lại (2026-12-17): có kế hoạch, chờ user duyệt. Không tải từ YouTube/Zing |
 | 8 | Hardening: reboot/autostart, CarPlay transition, perf, test trong xe | Checklist trong xe hoàn tất | 🟡 phần trên bàn xong (2026-12-16); chờ user chạy `docs/device-tests/in-car-checklist.md` |
 
 MVP = Phase 0–4 + routing offline cơ bản.
@@ -30,7 +30,7 @@ MVP = Phase 0–4 + routing offline cơ bản.
 | P8 Compose perf | Cold start, jank Library 1.000+ bài | 1–2 |
 
 ## Câu hỏi mở (cần user chốt)
-1. Nguồn online hợp lệ cho Phase 7.
+1. ~~Nguồn online hợp lệ cho Phase 7~~ → thư mục Google Drive của user (2026-12-17).
 2. Nút Play khi có cả external session tạm dừng và queue local: ưu tiên nguồn nào?
 3. Ngôn ngữ UI (đề xuất vi + en).
 4. Accent color (lime/cyan), package ID cuối, icon.

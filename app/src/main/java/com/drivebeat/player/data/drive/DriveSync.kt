@@ -1,0 +1,222 @@
+package com.drivebeat.player.data.drive
+
+import android.content.Context
+import android.media.MediaMetadataRetriever
+import android.os.StatFs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.security.MessageDigest
+
+data class SyncResult(
+    val finishedAtMs: Long,
+    val downloaded: Int,
+    val moved: Int,
+    val deleted: Int,
+    val failed: Int,
+    /** Why the run stopped early, or a warning such as [DriveError.REMOTE_EMPTY]; null when all went well. */
+    val error: DriveError?,
+)
+
+data class SyncStatus(
+    val running: Boolean = false,
+    val doneFiles: Int = 0,
+    val totalFiles: Int = 0,
+    val doneBytes: Long = 0,
+    val totalBytes: Long = 0,
+    val last: SyncResult? = null,
+)
+
+/**
+ * One-way copy of the chosen Drive folder into app storage. A file only counts as synced once it
+ * is complete, matches Drive's MD5 and decodes as audio; anything else stays a `.part` file.
+ */
+class DriveSync(
+    context: Context,
+    private val config: DriveConfig,
+    private val dao: DriveFileDao,
+    private val scope: CoroutineScope,
+    /** True for a file that is playing now: it is not deleted until a later run. */
+    private val isInUse: (File) -> Boolean = { false },
+) {
+    val dir = File(context.filesDir, "drive")
+    private val lock = Mutex()
+    private var job: Job? = null
+    private val _status = MutableStateFlow(SyncStatus())
+    val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
+    /** Starts a run unless one is going. Returns false when one already was. */
+    @Synchronized
+    fun start(): Boolean {
+        if (job?.isActive == true) return false
+        job = scope.launch { run() }
+        return true
+    }
+
+    @Synchronized
+    fun stop() {
+        job?.cancel()
+    }
+
+    fun file(row: DriveFileEntity) = File(dir, row.localName)
+
+    suspend fun run(): SyncResult = lock.withLock {
+        withContext(Dispatchers.IO) {
+            _status.update { it.copy(running = true, doneFiles = 0, totalFiles = 0, doneBytes = 0, totalBytes = 0) }
+            val counts = Counts()
+            val result = try {
+                sync(counts)
+                counts.result(if (counts.remoteEmpty) DriveError.REMOTE_EMPTY else null)
+            } catch (e: CancellationException) {
+                _status.update { it.copy(running = false) }
+                throw e
+            } catch (e: DriveException) {
+                counts.result(e.error)
+            } catch (e: Exception) {
+                // e.g. a malformed reply: report it rather than leave the run looking busy.
+                counts.result(DriveError.HTTP)
+            }
+            _status.update { it.copy(running = false, last = result) }
+            result
+        }
+    }
+
+    /** Deletes every downloaded file and its record, e.g. after disconnecting Drive. */
+    suspend fun removeAll() = lock.withLock {
+        withContext(Dispatchers.IO) {
+            for (row in dao.all()) {
+                file(row).delete()
+                dao.delete(row.driveId)
+            }
+            dir.listFiles()?.forEach { it.delete() }
+        }
+    }
+
+    private suspend fun sync(counts: Counts) {
+        val key = config.loadKey() ?: throw DriveException(DriveError.NOT_SET_UP)
+        val folder = config.currentFolder() ?: throw DriveException(DriveError.NOT_SET_UP)
+        dir.mkdirs()
+        val client = DriveClient(key)
+        val remote = client.listAudio(folder.id)
+        // A record without its file (restored backup, file removed by hand) must be downloaded again.
+        val (present, missing) = dao.all().partition { file(it).isFile }
+        missing.forEach { dao.delete(it.driveId) }
+        val plan = planSync(remote, present)
+        counts.remoteEmpty = plan.remoteLooksEmpty
+
+        val stored = present.associateBy { it.driveId }
+        for (file in plan.moved) {
+            val old = stored[file.id] ?: continue
+            dao.upsert(old.copy(name = file.name, folderId = file.folderId, folderPath = file.folderPath))
+            counts.moved++
+        }
+        for (row in plan.delete) {
+            val f = file(row)
+            if (isInUse(f)) continue
+            f.delete()
+            dao.delete(row.driveId)
+            counts.deleted++
+        }
+        // Partial downloads of files that left the folder would never be finished.
+        val wanted = plan.download.mapTo(HashSet()) { partName(it) }
+        dir.listFiles { f -> f.name.endsWith(PART) && f.name !in wanted }?.forEach { it.delete() }
+
+        _status.update { it.copy(totalFiles = plan.download.size, totalBytes = plan.downloadBytes) }
+        var doneBytes = 0L
+        for (file in plan.download) {
+            try {
+                fetch(client, file, doneBytes, stored[file.id])
+                counts.downloaded++
+            } catch (e: DriveException) {
+                // Without network or space the other files would fail the same way.
+                if (e.error == DriveError.NETWORK || e.error == DriveError.NO_SPACE) throw e
+                counts.failed++
+            }
+            doneBytes += file.sizeBytes
+            _status.update { it.copy(doneFiles = it.doneFiles + 1, doneBytes = doneBytes) }
+        }
+    }
+
+    private suspend fun fetch(client: DriveClient, file: RemoteFile, before: Long, previous: DriveFileEntity?) {
+        val part = File(dir, partName(file))
+        val needed = file.sizeBytes - part.length().coerceAtMost(file.sizeBytes)
+        if (StatFs(dir.path).availableBytes - needed < FREE_SPACE_RESERVE) throw DriveException(DriveError.NO_SPACE)
+
+        var reported = 0L
+        client.download(file, part) { bytes ->
+            if (bytes - reported >= PROGRESS_STEP) {
+                reported = bytes
+                _status.update { it.copy(doneBytes = before + bytes) }
+            }
+        }
+        val valid = part.length() == file.sizeBytes &&
+            (file.md5 == null || md5(part).equals(file.md5, ignoreCase = true)) &&
+            decodes(part)
+        if (!valid) {
+            part.delete()
+            throw DriveException(DriveError.BAD_FILE)
+        }
+        val target = File(dir, localFileName(file))
+        // Renaming over a playing file is safe: the player keeps reading the old one.
+        if (!part.renameTo(target)) throw DriveException(DriveError.BAD_FILE)
+        dao.upsert(
+            DriveFileEntity(
+                driveId = file.id, name = file.name, folderId = file.folderId, folderPath = file.folderPath,
+                md5 = file.md5, sizeBytes = file.sizeBytes, localName = target.name,
+            ),
+        )
+        // New content can come with a new extension: drop the old copy, unless it is playing.
+        previous?.let(::file)?.takeIf { it != target && !isInUse(it) }?.delete()
+    }
+
+    private fun partName(file: RemoteFile) = file.id + PART
+
+    private fun md5(file: File): String {
+        val digest = MessageDigest.getInstance("MD5")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    private fun decodes(file: File): Boolean = runCatching {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(file.path)
+            (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0) > 0
+        } finally {
+            retriever.release()
+        }
+    }.getOrDefault(false)
+
+    private class Counts {
+        var downloaded = 0
+        var moved = 0
+        var deleted = 0
+        var failed = 0
+        var remoteEmpty = false
+        fun result(error: DriveError?) =
+            SyncResult(System.currentTimeMillis(), downloaded, moved, deleted, failed, error)
+    }
+
+    private companion object {
+        const val PART = ".part"
+        const val FREE_SPACE_RESERVE = 1L shl 30
+        const val PROGRESS_STEP = 256L * 1024
+    }
+}

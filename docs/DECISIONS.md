@@ -140,6 +140,13 @@ Zing bị `force-stop` sẽ tự khởi động lại và có thể tự phát: 
 - Không bao giờ tự mở app. Lời mời ẩn sau 5 phút, hoặc khi có app nhạc khác xuất hiện. Chế độ Chỉ offline không hiện.
 - Không tích hợp Kiki: Kiki bỏ qua câu lệnh bằng chữ (`WEB_SEARCH`), chỉ bật được micro (`VOICE_ASSIST`), mà user đã có nút Kiki trên vô lăng. Bài mở bằng Kiki vẫn được hiển thị và điều khiển như mọi app ngoài.
 
+## 2026-12-17 — Phase 7: đồng bộ nhạc từ Google Drive (user chốt)
+- Nguồn online của Phase 7 là thư mục Google Drive của user, đồng bộ một chiều về box. User chọn tự tích hợp thay vì app đồng bộ bên thứ ba (FolderSync/Autosync): tránh phụ thuộc app ngoài và thêm tiến trình nền.
+- App Drive chính thức trên Android không dùng được: file offline nằm trong vùng riêng của nó, app khác không đọc được.
+- Đăng nhập bằng service account (`drive.readonly`), JWT ký bằng `java.security`; HTTP bằng `HttpURLConnection` + `org.json`. Không thêm dependency, chỉ thêm quyền `INTERNET`.
+- Khóa nằm trong `no_backup/`; nhạc trong `files/drive/` (loại khỏi bản sao lưu), tên file là id Drive. Room 2 → 3 thêm bảng `drive_file`.
+- Chi tiết và các bước: `docs/PHASE7-DRIVE-SYNC.md`.
+
 ## Dữ liệu thiết bị đã đo (2026-12-15)
 - Box báo cáo: Doro DSB-0230 / S10A, `trinket` (SM6125), Android 13 / API 33, build user/test-keys 2023-12-30.
 - Màn hình 800×480 @178 dpi, **30 fps**. RAM 3.7 GB, MemAvailable ~1.3 GB.

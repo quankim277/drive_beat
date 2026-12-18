@@ -4,6 +4,8 @@ import android.content.Context
 import com.drivebeat.player.core.network.ConnectivityMonitor
 import com.drivebeat.player.core.permissions.AudioPermission
 import com.drivebeat.player.data.database.DriveBeatDatabase
+import com.drivebeat.player.data.drive.DriveConfig
+import com.drivebeat.player.data.drive.DriveSync
 import com.drivebeat.player.data.repository.LastHeardStore
 import com.drivebeat.player.data.repository.LibraryRepository
 import com.drivebeat.player.data.repository.PlaybackSnapshotStore
@@ -39,6 +41,8 @@ class AppContainer(context: Context) {
         )
     }
     val savedTracks by lazy { SavedTrackRepository(database.savedTrackDao()) }
+    val driveConfig = DriveConfig(context)
+    val driveSync by lazy { DriveSync(context, driveConfig, database.driveFileDao(), MainScope()) }
     val localPlayback = LocalPlaybackController(context)
     val externalSessions = ExternalSessionController(context)
     private val mode = settings.settings.map { it.mode }

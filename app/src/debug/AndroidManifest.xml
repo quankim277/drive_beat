@@ -61,5 +61,10 @@
             android:name=".probe.ResumeProbe"
             android:exported="true"
             android:permission="android.permission.DUMP" />
+
+        <receiver
+            android:name=".probe.DriveProbe"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 </manifest>
