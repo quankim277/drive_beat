@@ -12,7 +12,7 @@ Trạng thái: ⬜ chưa bắt đầu · 🟡 đang làm · ✅ xong (đã verif
 | 4 | Overlay: bubble kéo thả, mini player, auto-collapse, bật/tắt, xử lý thiếu quyền | Không che bản đồ; từ chối quyền không crash | ✅ trên box (2026-12-15), thêm chọn cỡ nút nổi; chưa test trong xe |
 | 5 | External: Notification Access, điều khiển YouTube ReVanced & Zing, Save Track | Nút chỉ bật khi session hỗ trợ | ✅ trên box với YouTube ReVanced và Zing MP3 (2026-12-16); chưa test trong xe |
 | 6 | Smart mode, ConnectivityMonitor, offline fallback | Unit test bảng Smart playback + test rút mạng thật | ✅ trên box, gồm cả tắt/bật Wi-Fi giữa bài (2026-12-16); chưa test trong xe |
-| 7 | Đồng bộ nhạc của user từ Google Drive về box | File chỉ offline-ready khi decode được; chi tiết ở `docs/PHASE7-DRIVE-SYNC.md` | 🟡 mở lại (2026-12-17): có kế hoạch, chờ user duyệt. Không tải từ YouTube/Zing |
+| 7 | Đồng bộ nhạc của user từ Google Drive về box | File chỉ offline-ready khi decode được; chi tiết ở `docs/PHASE7-DRIVE-SYNC.md` | 🟡 7a–7c xong code (2026-12-18), nạp key qua `deploy.ps1` (2026-12-21); chạy với Drive thật trên máy ảo 800×480 bản release (2026-12-21): tải 30 bài, cài đè thì tải tiếp. Còn 7d: thử trên box. Không tải từ YouTube/Zing |
 | 8 | Hardening: reboot/autostart, CarPlay transition, perf, test trong xe | Checklist trong xe hoàn tất | 🟡 phần trên bàn xong (2026-12-16); chờ user chạy `docs/device-tests/in-car-checklist.md` |
 
 MVP = Phase 0–4 + routing offline cơ bản.
