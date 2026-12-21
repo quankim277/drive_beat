@@ -131,6 +131,9 @@ class DriveSync(
         val folder = config.currentFolder() ?: throw DriveException(DriveError.NOT_SET_UP)
         dir.mkdirs()
         val client = DriveClient(key)
+        // Also catches a folder that was deleted or unshared, and keeps its name current.
+        val current = client.folder(folder.id)
+        if (current.name != folder.name) config.setFolder(current)
         val remote = client.listAudio(folder.id)
         // A record without its file (restored backup, file removed by hand) must be downloaded again.
         val (present, missing) = dao.all().partition { localFile(it).isFile }

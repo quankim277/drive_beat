@@ -88,9 +88,12 @@ class DriveViewModel(
 
     init {
         viewModelScope.launch {
-            val email = runCatching { config.loadKey()?.clientEmail }.getOrNull()
-            local.update { it.copy(email = email, keyChecked = true) }
-            if (email != null && config.currentFolder() == null) loadFolders()
+            // Also reacts to a key sent over adb by tools/deploy.ps1 while the screen is open.
+            config.keyChanges.collect {
+                val email = runCatching { config.loadKey()?.clientEmail }.getOrNull()
+                local.update { it.copy(email = email, keyChecked = true, keyError = false) }
+                if (email != null && config.currentFolder() == null) loadFolders()
+            }
         }
         refreshFreeSpace()
     }

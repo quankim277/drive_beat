@@ -11,6 +11,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -28,6 +32,10 @@ enum class DriveAutoMode { OFF, UNMETERED, ALWAYS }
 class DriveConfig(private val context: Context) {
     private val store = context.driveStore
     private val keyFile get() = File(context.noBackupFilesDir, "drive-key.json")
+    private val _keyChanges = MutableStateFlow(0)
+
+    /** Ticks whenever the key is imported or removed, also from outside the screen (adb). */
+    val keyChanges: StateFlow<Int> = _keyChanges.asStateFlow()
 
     /** Chosen folder, null until one is picked. */
     val folder: Flow<DriveFolder?> = store.data.map { p ->
@@ -91,6 +99,7 @@ class DriveConfig(private val context: Context) {
         val tmp = File(keyFile.path + ".tmp")
         tmp.writeText(json)
         if (!tmp.renameTo(keyFile)) throw DriveException(DriveError.BAD_KEY)
+        _keyChanges.update { it + 1 }
         key.clientEmail
     }
 
@@ -106,6 +115,7 @@ class DriveConfig(private val context: Context) {
     suspend fun disconnect() {
         withContext(Dispatchers.IO) { keyFile.delete() }
         store.edit { it.clear() }
+        _keyChanges.update { it + 1 }
     }
 
     private companion object {

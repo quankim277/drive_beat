@@ -69,7 +69,6 @@ class DriveClient(private val key: ServiceAccountKey) {
 
     /** Every audio file below [root], read to the last page; throws rather than return a partial list. */
     fun listAudio(root: String): List<RemoteFile> {
-        folder(root)
         val result = mutableListOf<RemoteFile>()
         val seen = hashSetOf(root)
         val pending = ArrayDeque(listOf(root to ""))

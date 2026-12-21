@@ -124,12 +124,12 @@
     <!-- Google Drive sync -->
     <string name="drive_title">Music from Google Drive</string>
     <string name="drive_intro">Put music in a Google Drive folder and DriveBeat downloads it for offline listening. Each sub-folder becomes a playlist.</string>
-    <string name="drive_key_hint">Needs a service-account JSON key (guide: docs/PHASE7-DRIVE-SYNC.md). Copy it to the box, e.g. the Download folder, then pick it.</string>
+    <string name="drive_key_hint">Needs a service-account JSON key (guide: docs/PHASE7-DRIVE-SYNC.md). Quickest: run tools/deploy.ps1 on the laptop and the key goes over the cable. Or copy it to the box (e.g. the Download folder) and pick it.</string>
     <string name="drive_pick_key">Pick key file</string>
     <string name="drive_key_error">This file is not a service-account key.</string>
     <string name="drive_choose_folder">Choose the music folder</string>
     <string name="drive_share_hint">Share the music folder with %1$s as Viewer.</string>
-    <string name="drive_delete_key_hint">Remember to delete the key file you copied to the box.</string>
+    <string name="drive_delete_key_hint">If you copied the key file to the box, delete it now.</string>
     <string name="drive_loading_folders">Loading folders…</string>
     <string name="drive_no_folders">No folder yet. Share the folder on your computer, then tap Reload.</string>
     <string name="drive_change_folder_hint">Music from the old folder is removed at the next sync.</string>

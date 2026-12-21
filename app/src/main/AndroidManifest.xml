@@ -92,6 +92,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Drive key from tools/deploy.ps1. DUMP keeps every app out: only adb (shell) holds it. -->
+        <receiver
+            android:name=".service.DriveProvisionReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
         <receiver
             android:name=".service.BootReceiver"
             android:exported="false">
