@@ -1,6 +1,6 @@
 # Phase 7 — Đồng bộ nhạc từ Google Drive
 
-Trạng thái: user duyệt 2026-12-17. 7a, 7b, 7c có code và unit test; đã chạy với Drive thật trên máy ảo `DriveBeat_Box` (800×480, bản release, 2026-12-21). Chưa chạy trên box (7d).
+Trạng thái: user duyệt 2026-12-17. 7a, 7b, 7c có code và unit test; đã chạy với Drive thật trên máy ảo `DriveBeat_Box` (800×480, bản release, 2026-12-21). Trên box (bản release, 2026-12-22): 7d xong phần trên bàn, xem dòng 7d; còn rút điện thật trong xe và thử đổi tên / chuyển / xóa (7b).
 
 ## Mục tiêu
 User sắp xếp nhạc trong một thư mục trên máy tính, Drive for Desktop đẩy lên Google Drive, DriveBeat tự tải về khi có mạng và phát offline. Không cần app thứ ba trên box.
@@ -59,7 +59,7 @@ Phần so sánh danh sách (tải / cập nhật / xóa / bỏ qua) là hàm thu
 | 7a | Kết nối, đọc danh sách, tải và kiểm tra file | Tải đúng MD5 từ thư mục thật; unit test phần so sánh và JWT — code `data/drive/`, thử bằng `tools/drive-probe.ps1` (bản debug) |
 | 7b | Thư viện và playlist theo thư mục | Thêm, đổi tên, chuyển, xóa trên máy tính đều phản ánh đúng; migration giữ dữ liệu cũ — code xong 2026-12-18; máy ảo: bài và playlist từ Drive hiện trong thư viện. Chưa thử đổi tên / chuyển / xóa, chưa thử trên box |
 | 7c | Giao diện và tự đồng bộ | Vừa màn hình 800×480; tự chạy khi có mạng — code xong 2026-12-18; máy ảo: vừa 800×480, tự đồng bộ ngay sau khi nạp key, cài đè giữa chừng thì tải tiếp. Chưa xem trên box |
-| 7d | Thử trên box, bản release | Rút điện giữa lúc tải, tắt mạng giữa chừng, phát khi tắt Wi-Fi, RAM và độ mượt khi vừa tải vừa phát |
+| 7d | Thử trên box, bản release | Rút điện giữa lúc tải, tắt mạng giữa chừng, phát khi tắt Wi-Fi, RAM và độ mượt khi vừa tải vừa phát — box 2026-12-22: nâng cấp từ bản 12-16 giữ nhạc cũ; 80 bài / 812 MB qua Wi-Fi nhà (~4,5 phút, PSS ~64 MB, CPU 3–4 %), có hỏi xác nhận khi trên 500 MB; đồng bộ lại tải 0. Tắt Wi-Fi giữa chừng: báo đúng, có mạng lại là tải tiếp ngay (sửa: trước đó đợi 30 phút). Giết tiến trình giữa lúc tải (thay cho mất điện): mở lại hiện "Sẽ tải tiếp" và tải tiếp sau ~15 s, đủ 80 bài (sửa: trước đó đợi 30 phút). Phát nhạc Drive khi tắt Wi-Fi OK. Độ mượt màn Đang phát như nhau khi có và không có tải. **Còn:** rút điện thật trong xe |
 
 ## Chưa biết
 - Dung lượng trống của box (chưa kết nối khi viết kế hoạch).
