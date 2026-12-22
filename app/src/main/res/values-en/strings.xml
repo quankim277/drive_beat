@@ -165,6 +165,8 @@
     <string name="drive_err_auth">Google refused access. Check the key and the folder sharing.</string>
     <string name="drive_err_folder_gone">Folder not found: it may have been deleted or unshared.</string>
     <string name="drive_err_network">The network dropped. The next sync continues where it stopped.</string>
+    <string name="drive_err_interrupted">The box turned off during a sync. It continues once online.</string>
+    <string name="drive_state_resume">Will continue</string>
     <string name="drive_err_http">Google Drive reported an error. Will try again later.</string>
     <string name="drive_err_no_space">The box is nearly full: at least 1 GB must stay free.</string>
     <string name="drive_err_bad_file">Some files could not be read as music.</string>

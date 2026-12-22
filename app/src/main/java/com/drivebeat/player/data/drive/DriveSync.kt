@@ -91,6 +91,7 @@ class DriveSync(
     suspend fun run(confirmLarge: Boolean = false): SyncResult = lock.withLock {
         withContext(Dispatchers.IO) {
             _status.update { it.copy(running = true, doneFiles = 0, totalFiles = 0, doneBytes = 0, totalBytes = 0) }
+            config.markRunning(System.currentTimeMillis())
             val counts = Counts()
             val result = try {
                 try {
@@ -101,6 +102,7 @@ class DriveSync(
                 counts.result(if (counts.remoteEmpty) DriveError.REMOTE_EMPTY else null)
             } catch (e: CancellationException) {
                 _status.update { it.copy(running = false) }
+                withContext(NonCancellable) { config.clearRunning() }
                 throw e
             } catch (e: DriveException) {
                 counts.result(e.error)

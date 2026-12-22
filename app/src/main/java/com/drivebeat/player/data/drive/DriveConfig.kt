@@ -51,7 +51,12 @@ class DriveConfig(private val context: Context) {
 
     suspend fun setAutoMode(mode: DriveAutoMode) { store.edit { it[AUTO_MODE] = mode.name } }
 
+    /**
+     * The last finished run. A run that was still marked as going when the process died (power cut,
+     * reboot) comes back as [DriveError.INTERRUPTED], so it is picked up again at once.
+     */
     suspend fun lastResult(): SyncResult? = store.data.first().let { p ->
+        p[RUNNING_SINCE]?.let { since -> return interruptedResult(since, p[LAST_PENDING] ?: 0) }
         val at = p[LAST_AT] ?: return null
         SyncResult(
             finishedAtMs = at,
@@ -73,8 +78,15 @@ class DriveConfig(private val context: Context) {
             it[LAST_FAILED] = r.failed
             it.setOrRemove(LAST_ERROR, r.error?.name)
             it[LAST_PENDING] = r.pendingBytes
+            it.remove(RUNNING_SINCE)
         }
     }
+
+    /** Kept until the run saves its result or is stopped: still there at start means it was cut off. */
+    suspend fun markRunning(sinceMs: Long) { store.edit { it[RUNNING_SINCE] = sinceMs } }
+
+    /** A run stopped on purpose (Stop button, other folder) is not an interruption. */
+    suspend fun clearRunning() { store.edit { it.remove(RUNNING_SINCE) } }
 
     private fun <T> MutablePreferences.setOrRemove(key: Preferences.Key<T>, value: T?) {
         if (value == null) remove(key) else set(key, value)
@@ -129,7 +141,8 @@ class DriveConfig(private val context: Context) {
         val LAST_FAILED = intPreferencesKey("last_failed")
         val LAST_ERROR = stringPreferencesKey("last_error")
         val LAST_PENDING = longPreferencesKey("last_pending")
+        val RUNNING_SINCE = longPreferencesKey("running_since")
         val LAST_KEYS: List<Preferences.Key<*>> =
-            listOf(LAST_AT, LAST_DOWNLOADED, LAST_MOVED, LAST_DELETED, LAST_FAILED, LAST_ERROR, LAST_PENDING)
+            listOf(LAST_AT, LAST_DOWNLOADED, LAST_MOVED, LAST_DELETED, LAST_FAILED, LAST_ERROR, LAST_PENDING, RUNNING_SINCE)
     }
 }

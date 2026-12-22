@@ -169,6 +169,8 @@
     <string name="drive_err_auth">Google từ chối truy cập. Kiểm tra file khóa và quyền chia sẻ thư mục.</string>
     <string name="drive_err_folder_gone">Không thấy thư mục: có thể đã bị xóa hoặc bỏ chia sẻ.</string>
     <string name="drive_err_network">Mất mạng giữa chừng. Lần sau sẽ tải tiếp phần còn dở.</string>
+    <string name="drive_err_interrupted">Box tắt khi đang tải. Có mạng sẽ tải tiếp phần còn dở.</string>
+    <string name="drive_state_resume">Sẽ tải tiếp</string>
     <string name="drive_err_http">Google Drive báo lỗi. Sẽ thử lại sau.</string>
     <string name="drive_err_no_space">Bộ nhớ box sắp đầy: cần chừa ít nhất 1 GB.</string>
     <string name="drive_err_bad_file">Có file không đọc được như nhạc.</string>

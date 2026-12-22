@@ -35,6 +35,8 @@ enum class DriveError {
     NOT_SET_UP, BAD_KEY, AUTH, FOLDER_GONE, NETWORK, HTTP, NO_SPACE, BAD_FILE, REMOTE_EMPTY,
     /** More than [LARGE_SYNC_BYTES] to download: waits for the user to confirm. */
     NEEDS_CONFIRM,
+    /** The process died during a run (power cut, reboot): found at the next start. */
+    INTERRUPTED,
 }
 
 /** A sync that would download more than this asks first: it may run over mobile data. */

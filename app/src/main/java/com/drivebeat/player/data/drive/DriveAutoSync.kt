@@ -12,7 +12,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
-/** Runs [DriveSync] on its own while the network is up, at most every [AUTO_SYNC_INTERVAL_MS]. */
+/**
+ * Runs [DriveSync] on its own while the network is up, at most every [AUTO_SYNC_INTERVAL_MS];
+ * a run the network cut off goes on as soon as the network is back.
+ */
 class DriveAutoSync(
     context: Context,
     private val config: DriveConfig,
@@ -48,6 +51,13 @@ class DriveAutoSync(
 
 const val AUTO_SYNC_INTERVAL_MS = 30 * 60_000L
 
+/** What a run that was cut off by a power cut or reboot at [sinceMs] reports at the next start. */
+fun interruptedResult(sinceMs: Long, pendingBytes: Long) =
+    SyncResult(sinceMs, 0, 0, 0, 0, DriveError.INTERRUPTED, pendingBytes)
+
+/** A run that stopped half way for a reason that goes away by itself. */
+fun DriveError?.resumesByItself() = this == DriveError.NETWORK || this == DriveError.INTERRUPTED
+
 /** Pure rule behind [DriveAutoSync]; the caller has already checked that the network is validated. */
 fun shouldAutoSync(mode: DriveAutoMode, metered: Boolean, status: SyncStatus, nowMs: Long): Boolean {
     if (status.running) return false
@@ -56,6 +66,8 @@ fun shouldAutoSync(mode: DriveAutoMode, metered: Boolean, status: SyncStatus, no
         DriveAutoMode.UNMETERED -> if (metered) return false
         DriveAutoMode.ALWAYS -> Unit
     }
+    // A run cut off by the network or a power cut goes on as soon as the network is back, not half an hour later.
+    if (status.last?.error.resumesByItself()) return true
     val last = status.last?.finishedAtMs ?: return true
     // The box clock can jump backwards after power-on: treat that as due too.
     return nowMs - last >= AUTO_SYNC_INTERVAL_MS || nowMs < last

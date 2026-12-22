@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.drivebeat.player.R
 import com.drivebeat.player.data.drive.DriveAutoMode
 import com.drivebeat.player.data.drive.DriveError
+import com.drivebeat.player.data.drive.resumesByItself
 import com.drivebeat.player.domain.model.Connectivity
 import com.drivebeat.player.ui.components.DbChip
 import com.drivebeat.player.ui.components.DbPillButton
@@ -216,6 +217,7 @@ private fun StatePill(ui: DriveUi) {
         status.running -> Triple(DbIcons.Refresh, R.string.drive_state_running, MaterialTheme.colorScheme.secondary)
         ui.connectivity != Connectivity.ONLINE -> Triple(DbIcons.CloudOff, R.string.drive_state_offline, DbColors.TextSecondary)
         error == DriveError.NEEDS_CONFIRM -> Triple(DbIcons.Schedule, R.string.drive_state_confirm, MaterialTheme.colorScheme.secondary)
+        error.resumesByItself() -> Triple(DbIcons.Schedule, R.string.drive_state_resume, MaterialTheme.colorScheme.secondary)
         error != null && error != DriveError.REMOTE_EMPTY -> Triple(DbIcons.Error, R.string.drive_state_error, DbColors.Error)
         status.last != null -> Triple(DbIcons.CheckCircle, R.string.drive_state_ok, MaterialTheme.colorScheme.primary)
         else -> Triple(DbIcons.Schedule, R.string.drive_state_never, DbColors.TextSecondary)
@@ -312,6 +314,7 @@ private fun errorText(error: DriveError): String = stringResource(
         DriveError.AUTH -> R.string.drive_err_auth
         DriveError.FOLDER_GONE -> R.string.drive_err_folder_gone
         DriveError.NETWORK -> R.string.drive_err_network
+        DriveError.INTERRUPTED -> R.string.drive_err_interrupted
         DriveError.HTTP -> R.string.drive_err_http
         DriveError.NO_SPACE -> R.string.drive_err_no_space
         DriveError.BAD_FILE -> R.string.drive_err_bad_file
